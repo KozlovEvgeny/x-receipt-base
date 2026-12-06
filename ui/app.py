@@ -16,6 +16,7 @@ from .theme import THEME_LABELS, apply_theme, normalize_theme_name
 from .web_search_dialog import WebSearchDialog
 
 APP_TITLE = "X Receipt Base"
+APP_VERSION = "0.1.0"
 _LABEL_TO_THEME = {label: name for name, label in THEME_LABELS.items()}
 
 
@@ -90,6 +91,8 @@ class XReceiptBaseApp(tk.Tk):
         self.paned.add(self.detail_panel, weight=3)
 
         # Установка сохранённой или начальной ширины левой панели после отрисовки
+        self._sash_applied = False
+        self.paned.bind("<Configure>", self._on_paned_configure, add="+")
         self._sash_after_id: str | None = self.after(50, lambda: self._set_initial_sash(self.paned))
 
         # Нижняя строка состояния и выбор темы
@@ -98,7 +101,7 @@ class XReceiptBaseApp(tk.Tk):
         status_bar.columnconfigure(0, weight=1)
 
         self.status_var = tk.StringVar(
-            value=f"База: {self.storage.path}  |  Ctrl+N — новый, Ctrl+F — фильтр, Ctrl+S — сохранить"
+            value=f"v{APP_VERSION}  |  База: {self.storage.path}  |  Ctrl+N — новый, Ctrl+F — фильтр, Ctrl+S — сохранить"
         )
         ttk.Label(status_bar, textvariable=self.status_var, style="Muted.TLabel").grid(
             row=0, column=0, sticky="w"
@@ -199,15 +202,22 @@ class XReceiptBaseApp(tk.Tk):
             except tk.TclError:
                 pass
 
+    def _on_paned_configure(self, _event: tk.Event[ttk.PanedWindow]) -> None:
+        if not self._sash_applied:
+            self._set_initial_sash(self.paned)
+
     def _set_initial_sash(self, paned: ttk.PanedWindow) -> None:
+        if self._sash_applied:
+            return
         try:
             total_w = paned.winfo_width()
-            if total_w <= 400:
+            if total_w < 750:
                 return
             saved_sash = self._window_state.get("sash_pos")
             target = saved_sash if isinstance(saved_sash, int) else 310
             target = max(180, min(target, total_w - 240))
             paned.sashpos(0, target)
+            self._sash_applied = True
         except tk.TclError:
             pass
 
