@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=X Receipt Base
+GenericName=Fujifilm Recipe Collection
+Comment=Сборник рецептов для камер Fujifilm с сенсорами X-Trans IV и V
+Exec=/home/zheka/Projects/Python/x-receipt-base/run.sh
+Path=/home/zheka/Projects/Python/x-receipt-base
+Icon=/home/zheka/Projects/Python/x-receipt-base/x-receipt-base.png
+Terminal=false
+Categories=Graphics;Photography;
+StartupWMClass=x-receipt-base
