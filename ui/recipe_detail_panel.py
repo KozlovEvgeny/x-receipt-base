@@ -39,6 +39,7 @@ class RecipeDetailPanel(ttk.Frame):
         on_new: Callable[[], None],
         on_cancel_edit: Callable[[], None],
         on_web_search: Callable[[], None] | None = None,
+        get_authors: Callable[[], list[str]] | None = None,
     ) -> None:
         super().__init__(parent, padding=(6, 10, 10, 10))
         self.on_save = on_save
@@ -47,6 +48,7 @@ class RecipeDetailPanel(ttk.Frame):
         self.on_new = on_new
         self.on_cancel_edit = on_cancel_edit
         self.on_web_search = on_web_search
+        self.get_authors = get_authors
 
         self._mode: str = "empty"  # "empty" | "view" | "edit" | "create"
         self._current_recipe: Recipe | None = None
@@ -148,6 +150,7 @@ class RecipeDetailPanel(ttk.Frame):
         self.var_clarity = tk.StringVar()
         self.var_iso = tk.StringVar()
         self.var_exp_comp = tk.StringVar()
+        self.var_author = tk.StringVar()
 
     def _on_content_configure(self, _event: tk.Event[ttk.Frame]) -> None:
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
@@ -310,6 +313,13 @@ class RecipeDetailPanel(ttk.Frame):
             style="BadgeSensor.TLabel",
         ).pack(side="left")
 
+        if recipe.author:
+            ttk.Label(
+                badges_row,
+                text=f"Автор: {recipe.author}",
+                style="BadgeSensor.TLabel",
+            ).pack(side="left", padx=(8, 0))
+
         # Сетка параметров
         self.content_frame.columnconfigure(0, weight=1)
 
@@ -340,6 +350,7 @@ class RecipeDetailPanel(ttk.Frame):
             ("Шумоподавление (NR)", format_signed_int(recipe.noise_reduction)),
             ("Чёткость (Clarity)", format_signed_int(recipe.clarity)),
             ("Экспокоррекция", recipe.exposure_compensation),
+            ("Автор", recipe.author or "—"),
         ]
 
         for idx, (label, value) in enumerate(items):
@@ -434,6 +445,7 @@ class RecipeDetailPanel(ttk.Frame):
         self.var_clarity.set(format_signed_int(recipe.clarity))
         self.var_iso.set(recipe.iso)
         self.var_exp_comp.set(recipe.exposure_compensation)
+        self.var_author.set(recipe.author)
 
         # Кнопки сохранения/отмены в едином верхнем ряду
         self.new_recipe_btn.configure(style="TButton")
@@ -464,15 +476,29 @@ class RecipeDetailPanel(ttk.Frame):
         form.columnconfigure(0, weight=1, uniform="fcol")
         form.columnconfigure(1, weight=1, uniform="fcol")
 
-        # Название (на всю ширину)
+        # Название и автор
         name_box = ttk.Frame(form, style="Card.TFrame")
-        name_box.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+        name_box.grid(row=0, column=0, sticky="ew", padx=(0, 6), pady=(0, 8))
         name_box.columnconfigure(0, weight=1)
         ttk.Label(name_box, text="Название рецепта *", style="SectionTitle.TLabel").grid(
             row=0, column=0, sticky="w", pady=(0, 4)
         )
         name_entry = ttk.Entry(name_box, textvariable=self.var_name)
         name_entry.grid(row=1, column=0, sticky="ew")
+
+        author_box = ttk.Frame(form, style="Card.TFrame")
+        author_box.grid(row=0, column=1, sticky="ew", padx=(6, 0), pady=(0, 8))
+        author_box.columnconfigure(0, weight=1)
+        ttk.Label(author_box, text="Автор", style="SectionTitle.TLabel").grid(
+            row=0, column=0, sticky="w", pady=(0, 4)
+        )
+        authors_list = self.get_authors() if self.get_authors is not None else []
+        ttk.Combobox(
+            author_box,
+            textvariable=self.var_author,
+            values=authors_list,
+            state="normal",
+        ).grid(row=1, column=0, sticky="ew")
 
         def add_combo(
             row: int,
@@ -637,6 +663,7 @@ class RecipeDetailPanel(ttk.Frame):
             "clarity": self.var_clarity.get(),
             "iso": self.var_iso.get(),
             "exposure_compensation": self.var_exp_comp.get(),
+            "author": self.var_author.get(),
             "notes": notes_val,
         }
 
@@ -680,6 +707,7 @@ class RecipeDetailPanel(ttk.Frame):
                 "clarity": snap["clarity"],
                 "iso": snap["iso"].strip() or "Auto (до 6400)",
                 "exposure_compensation": snap["exposure_compensation"].strip() or "0",
+                "author": snap["author"].strip(),
                 "notes": snap["notes"].rstrip(),
             }
         )

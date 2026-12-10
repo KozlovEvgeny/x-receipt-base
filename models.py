@@ -156,6 +156,7 @@ class Recipe:
     clarity: int = 0
     iso: str = "Auto (до 6400)"
     exposure_compensation: str = "0 — +2/3"
+    author: str = ""
     notes: str = ""
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
 
@@ -208,5 +209,6 @@ class Recipe:
             clarity=_parse_int(data.get("clarity"), 0, -5, 5),
             iso=str(data.get("iso") or "Auto (до 6400)"),
             exposure_compensation=str(data.get("exposure_compensation") or "0"),
+            author=str(data.get("author") or "").strip(),
             notes=str(data.get("notes") or ""),
         )

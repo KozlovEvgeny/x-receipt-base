@@ -26,6 +26,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=3,
             iso="Auto (до 6400)",
             exposure_compensation="0 — +2/3",
+            author="Fuji X Weekly",
             notes=(
                 "Универсальный дневной рецепт с тёплыми оттенками и глубоким контрастом, "
                 "вдохновлённый классической слайд-плёнкой Kodachrome 64.\n\n"
@@ -55,6 +56,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=0,
             iso="Auto (до 6400)",
             exposure_compensation="+1/3 — +2/3",
+            author="Reggie Ballesteros",
             notes=(
                 "Мягкий универсальный рецепт с естественными телесными оттенками и "
                 "широким динамическим диапазоном в стиле Kodak Portra 400.\n\n"
@@ -84,6 +86,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=-2,
             iso="Auto (до 6400)",
             exposure_compensation="+1/3 — +1",
+            author="Fuji X Weekly",
             notes=(
                 "Насыщенный прибрежный рецепт с акцентом на глубокие синие и тёплые золотистые тона.\n\n"
                 "Рекомендации по применению:\n"
@@ -112,6 +115,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=-2,
             iso="Auto (до 6400)",
             exposure_compensation="+1/3 — +2/3",
+            author="Fuji X Weekly",
             notes=(
                 "Характерная зелёно-пурпурная палитра потребительской плёнки Fujifilm Superia 400.\n\n"
                 "Рекомендации по применению:\n"
@@ -140,6 +144,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=0,
             iso="Auto (до 6400)",
             exposure_compensation="+1/3 — +2/3",
+            author="X Receipt Base",
             notes=(
                 "Тёплый янтарный рецепт на базе Nostalgic Neg. для камер с сенсором X-Trans V.\n\n"
                 "Рекомендации по применению:\n"
@@ -168,6 +173,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=0,
             iso="Auto (до 6400)",
             exposure_compensation="0 — +1/3",
+            author="X Receipt Base",
             notes=(
                 "Сбалансированный повседневный рецепт на основе симуляции REALA ACE (X-Trans V).\n\n"
                 "Рекомендации по применению:\n"
@@ -196,6 +202,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=-3,
             iso="Auto (до 12800)",
             exposure_compensation="-1/3 — +1/3",
+            author="Fuji X Weekly",
             notes=(
                 "Ночной кинорецепт с холодными тенями и мягким свечением источников света.\n\n"
                 "Рекомендации по применению:\n"
@@ -224,6 +231,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=2,
             iso="Auto (до 12800)",
             exposure_compensation="0 — +2/3",
+            author="Fuji X Weekly",
             notes=(
                 "Классический контрастный чёрно-белый рецепт с выразительным зерном в духе Kodak Tri-X 400.\n\n"
                 "Рекомендации по применению:\n"
@@ -252,6 +260,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=0,
             iso="Auto (до 12800)",
             exposure_compensation="0 — +1/3",
+            author="Fuji X Weekly",
             notes=(
                 "Мягкий пластичный монохром с хорошей проработкой полутонов и глубокими тенями.\n\n"
                 "Рекомендации по применению:\n"
@@ -279,6 +288,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=-1,
             iso="Auto (до 3200)",
             exposure_compensation="+1/3 — +2/3",
+            author="X Receipt Base",
             notes=(
                 "Нежный летний рецепт с деликатной передачей кожи и пастельными светлыми тонами.\n\n"
                 "Рекомендации по применению:\n"
@@ -306,6 +316,7 @@ def get_default_recipes() -> list[Recipe]:
             clarity=1,
             iso="Auto (до 3200)",
             exposure_compensation="0",
+            author="X Receipt Base",
             notes=(
                 "Чистая и точная цветопередача с лёгким плёночным оттенком по мотивам Fujichrome Provia 100F.\n\n"
                 "Рекомендации по применению:\n"

@@ -403,11 +403,21 @@ def translate_to_russian(text: str, timeout: float = 10.0) -> str:
     return "\n\n".join(translated_paragraphs)
 
 
+def _infer_author_from_url(source_url: str) -> str:
+    low = source_url.casefold()
+    if "fujixweekly.com" in low:
+        return "Fuji X Weekly"
+    if "film.recipes" in low:
+        return "Film.Recipes"
+    return ""
+
+
 def parse_recipe_from_html(
     raw_html: str,
     title: str,
     source_url: str,
     sensor_hint: str = "X-Trans IV / V",
+    author: str = "",
 ) -> Recipe:
     """Парсит HTML-страницу рецепта и возвращает объект Recipe."""
     content_html = _extract_entry_content_html(raw_html)
@@ -560,6 +570,7 @@ def parse_recipe_from_html(
             "clarity": clarity,
             "iso": iso_val,
             "exposure_compensation": exp_comp,
+            "author": author.strip() or _infer_author_from_url(source_url),
             "notes": notes,
         }
     )
@@ -720,6 +731,7 @@ class WebSearchClient:
             title=hit.title,
             source_url=hit.url,
             sensor_hint=hit.sensor_hint,
+            author=hit.source,
         )
         should_translate = self.auto_translate if translate is None else translate
         if should_translate and recipe.notes:

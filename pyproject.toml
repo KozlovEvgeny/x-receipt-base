@@ -1,6 +1,6 @@
 [project]
 name = "x-receipt-base"
-version = "0.1.0"
+version = "0.2.0"
 description = "X Receipt Base — сборник рецептов для камер Fujifilm с сенсорами X-Trans IV и V"
 readme = "README.md"
 requires-python = ">=3.10"

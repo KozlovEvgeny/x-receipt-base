@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 from pathlib import Path
 import unittest
@@ -84,6 +85,31 @@ class TestRecipeStorage(unittest.TestCase):
         self.assertEqual([g for g, _ in grouped], ["Acros", "Classic Chrome", "Classic Neg."])
         self.assertEqual([r.name for r in grouped[1][1]], ["Alpha", "beta"])
 
+    def test_author_grouping_sorting_and_filtering(self) -> None:
+        storage = RecipeStorage(path=self.db_path, seed_defaults=False)
+        storage.add(Recipe(name="Zulu", author="Bob"))
+        storage.add(Recipe(name="Alpha", author="alice"))
+        storage.add(Recipe(name="Beta", author="Bob"))
+        storage.add(Recipe(name="NoAuthor"))
+
+        self.assertEqual(storage.known_authors(), ["alice", "Bob"])
+
+        grouped = storage.grouped_by_author()
+        self.assertEqual(
+            [(g, [r.name for r in items]) for g, items in grouped],
+            [
+                ("alice", ["Alpha"]),
+                ("Bob", ["Beta", "Zulu"]),
+                ("Без автора", ["NoAuthor"]),
+            ],
+        )
+
+        filtered = storage.grouped_by_author("ul")
+        self.assertEqual(
+            [(g, [r.name for r in items]) for g, items in filtered],
+            [("Bob", ["Zulu"])],
+        )
+
     def test_filtering_applies_to_flat_and_grouped(self) -> None:
         storage = RecipeStorage(path=self.db_path, seed_defaults=False)
         storage.add(Recipe(name="Kodachrome 64", film_simulation="Classic Chrome"))
@@ -119,15 +145,50 @@ class TestRecipeStorage(unittest.TestCase):
         self.assertTrue(reloaded.delete(recipe.id))
         self.assertIsNone(reloaded.get(recipe.id))
 
+    def test_export_import_deduplicate_and_reset(self) -> None:
+        storage = RecipeStorage(path=self.db_path, seed_defaults=False)
+        existing = Recipe(name="Kodachrome 64", film_simulation="Classic Chrome", notes="Orig")
+        storage.add(existing)
+
+        export_path = Path(self.tmp_dir.name) / "exported.json"
+        self.assertEqual(storage.export_to_file(export_path), 1)
+        self.assertTrue(export_path.exists())
+
+        import_path = Path(self.tmp_dir.name) / "import.json"
+        import_payload = [
+            {"id": existing.id, "name": "  kodachrome 64  ", "film_simulation": "Velvia"},
+            {"id": existing.id, "name": "CineStill 800T", "film_simulation": "ETERNA"},
+            {"name": "cinestill 800t", "film_simulation": "Classic Neg."},
+        ]
+        import_path.write_text(json.dumps(import_payload, ensure_ascii=False), encoding="utf-8")
+
+        added, skipped = storage.import_from_file(import_path)
+        self.assertEqual((added, skipped), (1, 2))
+        self.assertEqual(storage.count(), 2)
+        names = [r.name for r in storage.filter_recipes("")]
+        self.assertEqual(names, ["CineStill 800T", "Kodachrome 64"])
+        # ID коллизия с существующим рецептом должна перегенерироваться
+        imported = [r for r in storage.filter_recipes("") if r.name == "CineStill 800T"][0]
+        self.assertNotEqual(imported.id, existing.id)
+
+        bad_path = Path(self.tmp_dir.name) / "bad.json"
+        bad_path.write_text('{"name": "not-a-list"}', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            storage.import_from_file(bad_path)
+
+        reset_count = storage.reset_to_defaults()
+        self.assertGreater(reset_count, 2)
+        self.assertEqual(storage.count(), reset_count)
+
 
 class TestTkinterUI(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.tmp_dir.name) / "ui_recipes.json"
         self.storage = RecipeStorage(path=self.db_path, seed_defaults=False)
-        self.storage.add(Recipe(name="Zulu Film", film_simulation="Classic Neg.", notes="Note Z"))
-        self.storage.add(Recipe(name="Bravo Film", film_simulation="Classic Chrome", notes="Note B"))
-        self.storage.add(Recipe(name="Alpha Film", film_simulation="Classic Chrome", notes="Note A"))
+        self.storage.add(Recipe(name="Zulu Film", film_simulation="Classic Neg.", author="Author B", notes="Note Z"))
+        self.storage.add(Recipe(name="Bravo Film", film_simulation="Classic Chrome", author="Author A", notes="Note B"))
+        self.storage.add(Recipe(name="Alpha Film", film_simulation="Classic Chrome", author="Author A", notes="Note A"))
 
         self.app = XReceiptBaseApp(storage=self.storage)
         self.app.withdraw()
@@ -153,6 +214,15 @@ class TestTkinterUI(unittest.TestCase):
         cc_texts = [self.app.list_panel.grouped_tree.item(iid, "text") for iid in cc_children]
         self.assertEqual(cc_texts, ["Alpha Film", "Bravo Film"])
 
+        author_nodes = self.app.list_panel.author_tree.get_children()
+        author_texts = [self.app.list_panel.author_tree.item(iid, "text") for iid in author_nodes]
+        self.assertEqual(author_texts, ["Author A (2)", "Author B (1)"])
+        a_children = self.app.list_panel.author_tree.get_children(author_nodes[0])
+        self.assertEqual(
+            [self.app.list_panel.author_tree.item(iid, "text") for iid in a_children],
+            ["Alpha Film", "Bravo Film"],
+        )
+
     def test_shared_filter_updates_both_tabs(self) -> None:
         self.app.list_panel.filter_var.set("zulu")
         self.app.update_idletasks()
@@ -168,10 +238,18 @@ class TestTkinterUI(unittest.TestCase):
             "Classic Neg. (1)",
         )
 
+        author_nodes = self.app.list_panel.author_tree.get_children()
+        self.assertEqual(len(author_nodes), 1)
+        self.assertEqual(
+            self.app.list_panel.author_tree.item(author_nodes[0], "text"),
+            "Author B (1)",
+        )
+
     def test_create_edit_and_delete_recipe_flow(self) -> None:
         # Создание
         self.app.create_new_recipe()
         self.app.detail_panel.var_name.set("Amber Chrome")
+        self.app.detail_panel.var_author.set("Author C")
         self.app.detail_panel.var_film_sim.set("Classic Chrome")
         self.app.detail_panel.var_sensor.set("X-Trans V")
         assert self.app.detail_panel.notes_text_widget is not None
@@ -185,6 +263,7 @@ class TestTkinterUI(unittest.TestCase):
             for iid in self.app.list_panel.flat_tree.get_children()
         ]
         self.assertEqual(flat_texts, ["Alpha Film", "Amber Chrome", "Bravo Film", "Zulu Film"])
+        self.assertTrue(self.app.list_panel.author_tree.exists("group:Author C"))
 
         # Редактирование
         created = self.app.detail_panel.current_recipe
@@ -192,6 +271,7 @@ class TestTkinterUI(unittest.TestCase):
         assert created is not None
         self.app.detail_panel.start_edit(created)
         self.app.detail_panel.var_name.set("Amber Chrome v2")
+        self.app.detail_panel.var_author.set("Author D")
         assert self.app.detail_panel.notes_text_widget is not None
         self.app.detail_panel.notes_text_widget.delete("1.0", "end")
         self.app.detail_panel.notes_text_widget.insert("1.0", "Обновлённые рекомендации")
@@ -199,6 +279,7 @@ class TestTkinterUI(unittest.TestCase):
         self.app.update_idletasks()
 
         self.assertEqual(self.storage.get(created.id).name, "Amber Chrome v2")
+        self.assertEqual(self.storage.get(created.id).author, "Author D")
         self.assertEqual(self.storage.get(created.id).notes, "Обновлённые рекомендации")
 
         # Удаление
@@ -221,6 +302,10 @@ class TestTkinterUI(unittest.TestCase):
             self.app.list_panel.grouped_tree.selection(),
             (f"recipe:{last_id}",),
         )
+        self.assertEqual(
+            self.app.list_panel.author_tree.selection(),
+            (f"recipe:{last_id}",),
+        )
 
         # Выбор через вкладку группировки
         first_id = flat_items[0]
@@ -229,6 +314,38 @@ class TestTkinterUI(unittest.TestCase):
 
         self.assertEqual(self.app.detail_panel.current_recipe.id, first_id)
         self.assertEqual(self.app.list_panel.flat_tree.selection(), (first_id,))
+        self.assertEqual(
+            self.app.list_panel.author_tree.selection(),
+            (f"recipe:{first_id}",),
+        )
+
+    def test_author_tab_right_click_collapse_and_selection(self) -> None:
+        self.app.deiconify()
+        self.app.list_panel.notebook.select(2)
+        self.app.update()
+
+        tree = self.app.list_panel.author_tree
+        groups = tree.get_children("")
+        self.assertEqual(groups, ("group:Author A", "group:Author B"))
+
+        bbox = tree.bbox("group:Author B")
+        self.assertTrue(bbox)
+        x, y, w, h = bbox
+        tree.event_generate("<Button-3>", x=x + w // 2, y=y + h // 2)
+        self.app.update()
+
+        self.assertFalse(bool(tree.item("group:Author A", "open")))
+        self.assertTrue(bool(tree.item("group:Author B", "open")))
+
+        # Выбор рецепта на вкладке по автору синхронизируется с остальными вкладками
+        target_iid = tree.get_children("group:Author B")[0]
+        target_id = target_iid.removeprefix("recipe:")
+        tree.selection_set(target_iid)
+        self.app.update()
+
+        self.assertEqual(self.app.detail_panel.current_recipe.id, target_id)
+        self.assertEqual(self.app.list_panel.flat_tree.selection(), (target_id,))
+        self.assertEqual(self.app.list_panel.grouped_tree.selection(), (target_iid,))
 
     def test_right_click_group_header_collapses_other_groups(self) -> None:
         self.app.deiconify()
@@ -410,6 +527,59 @@ class TestTkinterUI(unittest.TestCase):
         self.assertIsNotNone(self.app.detail_panel.current_recipe)
         self.assertEqual(self.app.detail_panel.current_recipe.name, "Verano Tostado")
         self.assertEqual(self.app.detail_panel.current_recipe.film_simulation, "Classic Chrome")
+
+    def test_left_panel_import_export_reset_buttons_and_actions(self) -> None:
+        panel = self.app.list_panel
+        self.app.deiconify()
+        self.app.update_idletasks()
+
+        # Кнопки расположены над полем фильтра
+        self.assertEqual(panel.import_btn.grid_info().get("row"), 0)
+        self.assertEqual(panel.export_btn.grid_info().get("row"), 0)
+        self.assertEqual(panel.reset_btn.grid_info().get("row"), 0)
+        filter_row = panel.filter_entry.master.grid_info().get("row")
+        db_bar_row = panel.import_btn.master.grid_info().get("row")
+        self.assertLess(db_bar_row, filter_row)
+
+        export_file = Path(self.tmp_dir.name) / "ui_export.json"
+        with patch("ui.app.filedialog.asksaveasfilename", return_value=str(export_file)):
+            panel.export_btn.invoke()
+            self.app.update_idletasks()
+
+        self.assertTrue(export_file.exists())
+        exported_payload = json.loads(export_file.read_text(encoding="utf-8"))
+        self.assertEqual(len(exported_payload["recipes"]), 3)
+
+        import_file = Path(self.tmp_dir.name) / "ui_import.json"
+        import_file.write_text(
+            json.dumps(
+                [
+                    {"name": "alpha film", "film_simulation": "Velvia"},
+                    {"name": "Delta Sunset", "film_simulation": "Classic Neg.", "author": "Tester"},
+                ],
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        with (
+            patch("ui.app.filedialog.askopenfilename", return_value=str(import_file)),
+            patch("ui.app.messagebox.showinfo") as info_mock,
+        ):
+            panel.import_btn.invoke()
+            self.app.update_idletasks()
+
+        info_mock.assert_called_once()
+        self.assertEqual(self.storage.count(), 4)
+        self.assertIn("Delta Sunset", [r.name for r in self.storage.filter_recipes("")])
+
+        with patch("ui.app.messagebox.askyesno", return_value=True) as ask_mock:
+            panel.reset_btn.invoke()
+            self.app.update_idletasks()
+
+        ask_mock.assert_called_once()
+        self.assertEqual(self.storage.count(), 11)
+        self.assertNotIn("Delta Sunset", [r.name for r in self.storage.filter_recipes("")])
+        self.assertIsNotNone(self.app.detail_panel.current_recipe)
 
 
 class TestWebRecipeParser(unittest.TestCase):

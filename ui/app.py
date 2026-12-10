@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from models import Recipe
 from storage import RecipeStorage
@@ -16,7 +17,7 @@ from .theme import THEME_LABELS, apply_theme, normalize_theme_name
 from .web_search_dialog import WebSearchDialog
 
 APP_TITLE = "X Receipt Base"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 _LABEL_TO_THEME = {label: name for name, label in THEME_LABELS.items()}
 
 
@@ -76,6 +77,9 @@ class XReceiptBaseApp(tk.Tk):
             self.paned,
             storage=self.storage,
             on_select=self._on_list_select,
+            on_import=self.import_recipes,
+            on_export=self.export_recipes,
+            on_reset=self.reset_database,
         )
         self.detail_panel = RecipeDetailPanel(
             self.paned,
@@ -85,6 +89,7 @@ class XReceiptBaseApp(tk.Tk):
             on_new=self.create_new_recipe,
             on_cancel_edit=self._on_cancel_edit,
             on_web_search=self.open_web_search,
+            get_authors=self.storage.known_authors,
         )
 
         self.paned.add(self.list_panel, weight=1)
@@ -407,6 +412,89 @@ class XReceiptBaseApp(tk.Tk):
             self._select_recipe_by_id(None)
 
         self.status_var.set(f"Рецепт «{recipe.name}» удалён.")
+
+    def _refresh_after_database_change(self, select_id: str | None = None) -> None:
+        self._selected_id = None
+        self.list_panel.refresh(select_id=select_id)
+
+        target_id = select_id if (select_id and self.storage.get(select_id) is not None) else None
+        if target_id is None:
+            next_list = self.storage.filter_recipes(self.list_panel.filter_var.get())
+            if not next_list:
+                next_list = self.storage.filter_recipes("")
+            if next_list:
+                target_id = next_list[0].id
+
+        self._select_recipe_by_id(target_id)
+
+    def export_recipes(self) -> None:
+        """Экспортирует текущую базу рецептов в JSON-файл."""
+        target_path = filedialog.asksaveasfilename(
+            parent=self,
+            title="Экспорт базы рецептов",
+            defaultextension=".json",
+            initialfile="recipes_export.json",
+            filetypes=[("JSON файлы", "*.json"), ("Все файлы", "*.*")],
+        )
+        if not target_path:
+            return
+        try:
+            count = self.storage.export_to_file(target_path)
+        except OSError as exc:
+            messagebox.showerror(
+                "Ошибка экспорта",
+                f"Не удалось сохранить базу рецептов:\n{exc}",
+                parent=self,
+            )
+            return
+        self.status_var.set(f"Экспортировано рецептов: {count}.")
+
+    def import_recipes(self) -> None:
+        """Импортирует рецепты из JSON-файла в текущую базу без дубликатов."""
+        if not self._confirm_discard_if_dirty():
+            return
+        source_path = filedialog.askopenfilename(
+            parent=self,
+            title="Импорт базы рецептов",
+            filetypes=[("JSON файлы", "*.json"), ("Все файлы", "*.*")],
+        )
+        if not source_path:
+            return
+        try:
+            added, skipped = self.storage.import_from_file(source_path)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            messagebox.showerror(
+                "Ошибка импорта",
+                f"Не удалось импортировать рецепты:\n{exc}",
+                parent=self,
+            )
+            return
+
+        if added > 0:
+            self._refresh_after_database_change(select_id=self._selected_id)
+
+        messagebox.showinfo(
+            "Импорт завершён",
+            f"Добавлено рецептов: {added}\nПропущено дубликатов: {skipped}",
+            parent=self,
+        )
+        self.status_var.set(f"Импорт: добавлено {added}, пропущено дубликатов {skipped}.")
+
+    def reset_database(self) -> None:
+        """Очищает базу рецептов и заполняет её базовым набором."""
+        if not self._confirm_discard_if_dirty():
+            return
+        if not messagebox.askyesno(
+            "Сброс базы рецептов",
+            "Очистить текущую базу рецептов и загрузить базовый набор?",
+            parent=self,
+        ):
+            return
+
+        count = self.storage.reset_to_defaults()
+        self.list_panel.filter_var.set("")
+        self._refresh_after_database_change(select_id=None)
+        self.status_var.set(f"База сброшена. Загружено базовых рецептов: {count}.")
 
     def destroy(self) -> None:
         self.save_window_state()

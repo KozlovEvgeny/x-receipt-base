@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import defaultdict
 import json
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
+import uuid
 
 from default_recipes import get_default_recipes
 from models import Recipe
@@ -83,9 +84,7 @@ class RecipeStorage:
         if not self.path.exists():
             self._recipes = {}
             if seed_defaults:
-                for recipe in get_default_recipes():
-                    self._recipes[recipe.id] = recipe
-                self.save()
+                self.reset_to_defaults()
             return
 
         with self.path.open("r", encoding="utf-8") as fh:
@@ -99,9 +98,8 @@ class RecipeStorage:
                     recipe = Recipe.from_dict(item)
                     self._recipes[recipe.id] = recipe
 
-    def save(self) -> None:
-        """Сохраняет текущую коллекцию рецептов в JSON-файл."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def _write_recipes_json(self, target_path: Path) -> int:
+        target_path.parent.mkdir(parents=True, exist_ok=True)
         sorted_recipes = sorted(
             self._recipes.values(),
             key=lambda r: _sort_key_name(r.name),
@@ -110,10 +108,62 @@ class RecipeStorage:
             "version": 1,
             "recipes": [recipe.to_dict() for recipe in sorted_recipes],
         }
-        tmp_path = self.path.with_suffix(".tmp")
+        tmp_path = target_path.with_suffix(".tmp")
         with tmp_path.open("w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2)
-        tmp_path.replace(self.path)
+        tmp_path.replace(target_path)
+        return len(sorted_recipes)
+
+    def save(self) -> None:
+        """Сохраняет текущую коллекцию рецептов в JSON-файл."""
+        self._write_recipes_json(self.path)
+
+    def export_to_file(self, target_path: Path | str) -> int:
+        """Экспортирует все рецепты из базы в указанный JSON-файл."""
+        return self._write_recipes_json(Path(target_path))
+
+    def import_from_file(self, source_path: Path | str) -> tuple[int, int]:
+        """Импортирует рецепты из JSON-файла без дубликатов по имени.
+
+        Возвращает кортеж (добавлено, пропущено).
+        """
+        src = Path(source_path)
+        with src.open("r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+
+        items = raw.get("recipes", raw) if isinstance(raw, dict) else raw
+        if not isinstance(items, list):
+            raise ValueError("Некорректный формат файла: ожидается список рецептов.")
+
+        seen_names = {r.name.strip().casefold() for r in self._recipes.values()}
+        added = 0
+        skipped = 0
+
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            recipe = Recipe.from_dict(item)
+            name_key = recipe.name.strip().casefold()
+            if name_key in seen_names:
+                skipped += 1
+                continue
+            if recipe.id in self._recipes:
+                recipe.id = str(uuid.uuid4())
+            self._recipes[recipe.id] = recipe
+            seen_names.add(name_key)
+            added += 1
+
+        if added > 0:
+            self.save()
+        return added, skipped
+
+    def reset_to_defaults(self) -> int:
+        """Очищает базу и заполняет её базовым набором рецептов."""
+        self._recipes = {}
+        for recipe in get_default_recipes():
+            self._recipes[recipe.id] = recipe
+        self.save()
+        return len(self._recipes)
 
     def count(self) -> int:
         """Возвращает общее количество рецептов."""
@@ -153,16 +203,36 @@ class RecipeStorage:
             recipes = (r for r in recipes if q in r.name.casefold())
         return sorted(recipes, key=lambda r: _sort_key_name(r.name))
 
-    def grouped_by_base(self, query: str = "") -> list[tuple[str, list[Recipe]]]:
-        """Возвращает группы (базовый_рецепт, [рецепты...]), отсортированные по алфавиту."""
+    def _grouped_by(
+        self,
+        key_fn: Callable[[Recipe], str],
+        query: str = "",
+    ) -> list[tuple[str, list[Recipe]]]:
         filtered = self.filter_recipes(query)
         groups: dict[str, list[Recipe]] = defaultdict(list)
         for recipe in filtered:
-            group_name = recipe.film_simulation.strip() or "Без базового рецепта"
-            groups[group_name].append(recipe)
+            groups[key_fn(recipe)].append(recipe)
 
-        result: list[tuple[str, list[Recipe]]] = []
-        for group_name in sorted(groups.keys(), key=_sort_key_name):
-            items = sorted(groups[group_name], key=lambda r: _sort_key_name(r.name))
-            result.append((group_name, items))
-        return result
+        return [
+            (group_name, sorted(groups[group_name], key=lambda r: _sort_key_name(r.name)))
+            for group_name in sorted(groups.keys(), key=_sort_key_name)
+        ]
+
+    def grouped_by_base(self, query: str = "") -> list[tuple[str, list[Recipe]]]:
+        """Возвращает группы (базовый_рецепт, [рецепты...]), отсортированные по алфавиту."""
+        return self._grouped_by(
+            lambda r: r.film_simulation.strip() or "Без базового рецепта",
+            query=query,
+        )
+
+    def grouped_by_author(self, query: str = "") -> list[tuple[str, list[Recipe]]]:
+        """Возвращает группы (автор, [рецепты...]), отсортированные по алфавиту."""
+        return self._grouped_by(
+            lambda r: r.author.strip() or "Без автора",
+            query=query,
+        )
+
+    def known_authors(self) -> list[str]:
+        """Возвращает отсортированный список уникальных авторов из базы."""
+        authors = {r.author.strip() for r in self._recipes.values() if r.author.strip()}
+        return sorted(authors, key=_sort_key_name)
