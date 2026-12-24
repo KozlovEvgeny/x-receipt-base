@@ -447,7 +447,7 @@ class RecipeDetailPanel(ttk.Frame):
 
         cv = tk.Canvas(
             outer,
-            height=42,
+            height=36,
             bg=PALETTE["surface"],
             highlightthickness=0,
             bd=0,
@@ -459,10 +459,10 @@ class RecipeDetailPanel(ttk.Frame):
             total_w = cv.winfo_width()
             if total_w < 80:
                 total_w = 340
-            pad_x = 1
-            track_w = max(80, total_w - 2 * pad_x)
-            track_h = 34
-            y_top = 4
+            pad_x = 0
+            track_w = max(80, total_w - 1)
+            track_h = 35
+            y_top = 0
             y_bot = y_top + track_h
 
             img = self._get_temp_bar_gradient(track_w, track_h)
@@ -489,26 +489,26 @@ class RecipeDetailPanel(ttk.Frame):
                 # Контрастная двойная линия (светлая обводка + тёмный стержень)
                 cv.create_line(marker_x + 1, y_top + 1, marker_x + 1, y_bot - 1, fill="#ffffff", width=1.5)
                 cv.create_line(marker_x - 1, y_top + 1, marker_x - 1, y_bot - 1, fill="#ffffff", width=1.5)
-                cv.create_line(marker_x, y_top, marker_x, y_bot, fill="#181d27", width=2)
-                # Указатели сверху и снизу шкалы
+                cv.create_line(marker_x, y_top + 1, marker_x, y_bot - 1, fill="#181d27", width=2)
+                # Указатели сверху и снизу внутри границ шкалы
                 cv.create_polygon(
                     marker_x - 4,
-                    y_top - 3,
+                    y_top + 1,
                     marker_x + 4,
-                    y_top - 3,
+                    y_top + 1,
                     marker_x,
-                    y_top + 3,
+                    y_top + 6,
                     fill="#181d27",
                     outline="#ffffff",
                     width=1,
                 )
                 cv.create_polygon(
                     marker_x - 4,
-                    y_bot + 3,
+                    y_bot - 1,
                     marker_x + 4,
-                    y_bot + 3,
+                    y_bot - 1,
                     marker_x,
-                    y_bot - 3,
+                    y_bot - 6,
                     fill="#181d27",
                     outline="#ffffff",
                     width=1,
@@ -865,6 +865,7 @@ class RecipeDetailPanel(ttk.Frame):
         header_left = ttk.Frame(self.header_frame, style="Header.TFrame")
         header_left.grid(row=0, column=0, sticky="nsew", padx=(0, 14))
         header_left.columnconfigure(0, weight=1)
+        header_left.rowconfigure(2, weight=1)
 
         canvas_w = self.canvas.winfo_width()
         wrap_w = max(200, canvas_w - 300) if canvas_w > 260 else 420
@@ -903,10 +904,10 @@ class RecipeDetailPanel(ttk.Frame):
             white_balance=recipe.white_balance,
             wb_kelvin=recipe.wb_kelvin,
         )
-        temp_scale.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+        temp_scale.grid(row=2, column=0, sticky="sew", pady=(8, 0))
 
         indicators_row = ttk.Frame(self.header_frame, style="Header.TFrame")
-        indicators_row.grid(row=0, column=1, sticky="ne")
+        indicators_row.grid(row=0, column=1, sticky="se")
 
         wb_widget = self._draw_wb_shift(
             indicators_row,
@@ -955,14 +956,13 @@ class RecipeDetailPanel(ttk.Frame):
 
         self._render_param_section(
             4,
-            "ДЕТАЛИЗАЦИЯ И ИСТОЧНИК",
+            "ДЕТАЛИЗАЦИЯ",
             [
                 ("Резкость (Sharpness)", format_signed_int(recipe.sharpness)),
                 ("Шумоподавление (NR)", format_signed_int(recipe.noise_reduction)),
                 ("Чёткость (Clarity)", format_signed_int(recipe.clarity)),
-                ("Автор", recipe.author or "—"),
             ],
-            cols=4,
+            cols=3,
         )
 
         # Блок заметок и рекомендаций

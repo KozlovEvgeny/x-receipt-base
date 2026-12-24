@@ -17,7 +17,7 @@ from .theme import THEME_LABELS, ToolTip, apply_theme, normalize_theme_name
 from .web_search_dialog import WebSearchDialog
 
 APP_TITLE = "X Receipt Base"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.1"
 _LABEL_TO_THEME = {label: name for name, label in THEME_LABELS.items()}
 
 
