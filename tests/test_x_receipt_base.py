@@ -411,6 +411,12 @@ class TestTkinterUI(unittest.TestCase):
         )
 
         # Выбор через комбобокс и проверка сохранения при новом запуске
+        self.app.theme_var.set("Серая")
+        self.app.theme_combo.event_generate("<<ComboboxSelected>>")
+        self.app.update()
+        self.assertEqual(self.storage.load_theme(), "gray")
+        self.assertEqual(self.app.detail_panel.notes_text_widget.cget("bg"), THEMES["gray"]["input_bg"])
+
         self.app.theme_var.set("Тёмная")
         self.app.theme_combo.event_generate("<<ComboboxSelected>>")
         self.app.update()
@@ -580,6 +586,17 @@ class TestTkinterUI(unittest.TestCase):
         self.assertEqual(self.storage.count(), 11)
         self.assertNotIn("Delta Sunset", [r.name for r in self.storage.filter_recipes("")])
         self.assertIsNotNone(self.app.detail_panel.current_recipe)
+
+    def test_wb_kelvin_resolution_for_temp_scale(self) -> None:
+        resolve = self.app.detail_panel._resolve_wb_kelvin
+        self.assertEqual(resolve("Auto", "")[0], None)
+        self.assertEqual(resolve("Auto (White Priority)", "")[0], None)
+        self.assertEqual(resolve("Auto (Ambience Priority)", "")[0], None)
+        self.assertEqual(resolve("Daylight", ""), (5500, "Daylight · ~5500K"))
+        self.assertEqual(resolve("Shade", ""), (7500, "Shade · ~7500K"))
+        self.assertEqual(resolve("Incandescent", ""), (3200, "Incandescent · ~3200K"))
+        self.assertEqual(resolve("Kelvin", "6420K"), (6420, "Kelvin · 6420K"))
+        self.assertEqual(resolve("Kelvin", ""), (None, "Kelvin (не задан)"))
 
 
 class TestWebRecipeParser(unittest.TestCase):

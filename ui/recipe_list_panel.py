@@ -9,11 +9,11 @@ from typing import Callable
 
 from models import Recipe
 from storage import RecipeStorage
-from .theme import PALETTE
+from .theme import PALETTE, ToolTip, ui_font
 
 
 class RecipeListPanel(ttk.Frame):
-    """Панель навигации по рецептам с фильтром, плоским списком и деревьями групп."""
+    """Левая боковая панель навигации в стиле Just Photo Copier."""
 
     def __init__(
         self,
@@ -24,7 +24,7 @@ class RecipeListPanel(ttk.Frame):
         on_export: Callable[[], None] | None = None,
         on_reset: Callable[[], None] | None = None,
     ) -> None:
-        super().__init__(parent, padding=(10, 10, 6, 10))
+        super().__init__(parent, style="Sidebar.TFrame", padding=(12, 12, 10, 12))
         self.storage = storage
         self.on_select = on_select
         self.on_import = on_import
@@ -42,44 +42,59 @@ class RecipeListPanel(ttk.Frame):
 
     def _build_ui(self) -> None:
         self.columnconfigure(0, weight=1)
-        self.rowconfigure(2, weight=1)
+        self.rowconfigure(5, weight=1)
+
+        # Заголовок секции базы
+        ttk.Label(self, text="БАЗА РЕЦЕПТОВ", style="Section.TLabel").grid(
+            row=0, column=0, sticky="w", pady=(0, 5)
+        )
 
         # Кнопки управления базой (Импорт, Экспорт, Сброс)
-        db_bar = ttk.Frame(self)
-        db_bar.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        db_bar = ttk.Frame(self, style="Sidebar.TFrame")
+        db_bar.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         db_bar.columnconfigure(0, weight=1, uniform="dbbtn")
         db_bar.columnconfigure(1, weight=1, uniform="dbbtn")
         db_bar.columnconfigure(2, weight=1, uniform="dbbtn")
 
         self.import_btn = ttk.Button(
             db_bar,
-            text="Импорт",
+            text="↓ Импорт",
+            style="Subtle.TButton",
             command=self.on_import,
         )
         self.import_btn.grid(row=0, column=0, sticky="ew", padx=(0, 4))
+        ToolTip(self.import_btn, "Импортировать рецепты из JSON-файла без дубликатов")
 
         self.export_btn = ttk.Button(
             db_bar,
-            text="Экспорт",
+            text="↑ Экспорт",
+            style="Subtle.TButton",
             command=self.on_export,
         )
         self.export_btn.grid(row=0, column=1, sticky="ew", padx=2)
+        ToolTip(self.export_btn, "Сохранить текущую базу рецептов в JSON-файл")
 
         self.reset_btn = ttk.Button(
             db_bar,
-            text="Сброс",
+            text="↺ Сброс",
             style="Danger.TButton",
             command=self.on_reset,
         )
         self.reset_btn.grid(row=0, column=2, sticky="ew", padx=(4, 0))
+        ToolTip(self.reset_btn, "Сбросить базу к стартовому набору рецептов")
+
+        # Секция поиска
+        ttk.Label(self, text="ПОИСК И ФИЛЬТР", style="Section.TLabel").grid(
+            row=2, column=0, sticky="w", pady=(0, 5)
+        )
 
         # Общее поле фильтра по имени рецепта для всех вкладок
-        filter_frame = ttk.Frame(self)
-        filter_frame.grid(row=1, column=0, sticky="ew", pady=(0, 8))
+        filter_frame = ttk.Frame(self, style="Sidebar.TFrame")
+        filter_frame.grid(row=3, column=0, sticky="ew", pady=(0, 12))
         filter_frame.columnconfigure(1, weight=1)
 
-        ttk.Label(filter_frame, text="Фильтр:", style="Muted.TLabel").grid(
-            row=0, column=0, sticky="w", padx=(0, 6)
+        ttk.Label(filter_frame, text="Фильтр", style="SidebarMuted.TLabel").grid(
+            row=0, column=0, sticky="w", padx=(0, 8)
         )
 
         self.filter_entry = ttk.Entry(filter_frame, textvariable=self.filter_var)
@@ -89,17 +104,35 @@ class RecipeListPanel(ttk.Frame):
             filter_frame,
             text="✕",
             width=3,
+            style="Clear.TButton",
             command=self.clear_filter,
         )
         self.clear_filter_btn.grid(row=0, column=2, padx=(4, 0))
         self.clear_filter_btn.state(["disabled"])
+        ToolTip(self.clear_filter_btn, "Очистить фильтр")
+
+        # Секция коллекции
+        ttk.Label(self, text="КОЛЛЕКЦИЯ", style="Section.TLabel").grid(
+            row=4, column=0, sticky="w", pady=(0, 5)
+        )
+
+        # Карточка навигации (вкладки + счётчик в подвале)
+        card_border = ttk.Frame(self, style="CardBorder.TFrame", padding=1)
+        card_border.grid(row=5, column=0, sticky="nsew")
+        card_border.columnconfigure(0, weight=1)
+        card_border.rowconfigure(0, weight=1)
+
+        card = ttk.Frame(card_border, style="Card.TFrame")
+        card.grid(row=0, column=0, sticky="nsew")
+        card.columnconfigure(0, weight=1)
+        card.rowconfigure(0, weight=1)
 
         # Вкладки навигации
-        self.notebook = ttk.Notebook(self)
-        self.notebook.grid(row=2, column=0, sticky="nsew")
+        self.notebook = ttk.Notebook(card)
+        self.notebook.grid(row=0, column=0, sticky="nsew")
 
         # Вкладка 1: По алфавиту
-        flat_tab = ttk.Frame(self.notebook, style="Card.TFrame")
+        flat_tab = ttk.Frame(self.notebook, style="Card.TFrame", padding=(0, 4, 0, 0))
         flat_tab.columnconfigure(0, weight=1)
         flat_tab.rowconfigure(0, weight=1)
 
@@ -115,20 +148,23 @@ class RecipeListPanel(ttk.Frame):
         flat_scroll.grid(row=0, column=1, sticky="ns")
         self.flat_tree.bind("<<TreeviewSelect>>", self._on_flat_select)
 
-        self.notebook.add(flat_tab, text="По алфавиту")
+        self.notebook.add(flat_tab, text="Алфавит")
 
         # Вкладка 2: По базовому рецепту
-        self.grouped_tree = self._create_grouped_tree("По базовому рецепту")
+        self.grouped_tree = self._create_grouped_tree("Симуляция")
 
         # Вкладка 3: По автору
-        self.author_tree = self._create_grouped_tree("По автору")
+        self.author_tree = self._create_grouped_tree("Автор")
 
-        # Счётчик рецептов внизу
-        self.count_label = ttk.Label(self, text="", style="Muted.TLabel")
-        self.count_label.grid(row=3, column=0, sticky="w", pady=(6, 0))
+        # Счётчик рецептов внизу карточки
+        ttk.Separator(card, orient="horizontal").grid(row=1, column=0, sticky="ew")
+        footer = ttk.Frame(card, style="Card.TFrame", padding=(12, 7, 12, 7))
+        footer.grid(row=2, column=0, sticky="ew")
+        self.count_label = ttk.Label(footer, text="", style="CardMuted.TLabel")
+        self.count_label.pack(anchor="w")
 
     def _create_grouped_tree(self, tab_title: str) -> ttk.Treeview:
-        tab = ttk.Frame(self.notebook, style="Card.TFrame")
+        tab = ttk.Frame(self.notebook, style="Card.TFrame", padding=(0, 4, 0, 0))
         tab.columnconfigure(0, weight=1)
         tab.rowconfigure(0, weight=1)
 
@@ -152,11 +188,11 @@ class RecipeListPanel(ttk.Frame):
 
     @staticmethod
     def _configure_group_tag(tree: ttk.Treeview) -> None:
-        family = tkfont.nametofont("TkDefaultFont").actual("family")
         tree.tag_configure(
             "group",
             foreground=PALETTE["group_fg"],
-            font=(family, 10, "bold"),
+            background=PALETTE["group_bg"],
+            font=ui_font(10, "bold"),
         )
 
     def update_theme(self) -> None:

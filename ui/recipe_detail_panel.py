@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import tkinter as tk
 from tkinter import messagebox, ttk
 import tkinter.font as tkfont
-from typing import Callable
+from typing import Any, Callable
 
 from models import (
     CLARITY_VALUES,
@@ -24,7 +25,7 @@ from models import (
     format_signed_int,
     format_tone_value,
 )
-from .theme import PALETTE
+from .theme import PALETTE, ToolTip, get_active_theme, is_dark_theme, ui_font
 
 
 class RecipeDetailPanel(ttk.Frame):
@@ -41,7 +42,7 @@ class RecipeDetailPanel(ttk.Frame):
         on_web_search: Callable[[], None] | None = None,
         get_authors: Callable[[], list[str]] | None = None,
     ) -> None:
-        super().__init__(parent, padding=(6, 10, 10, 10))
+        super().__init__(parent, padding=(12, 12, 12, 12))
         self.on_save = on_save
         self.on_delete = on_delete
         self.on_duplicate = on_duplicate
@@ -53,18 +54,25 @@ class RecipeDetailPanel(ttk.Frame):
         self._mode: str = "empty"  # "empty" | "view" | "edit" | "create"
         self._current_recipe: Recipe | None = None
         self._initial_snapshot: dict[str, str] = {}
+        self._title_label: ttk.Label | None = None
+        self._grad_cache: dict[tuple[Any, ...], tk.PhotoImage] = {}
 
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
 
-        # Карточка-контейнер
-        self.card = ttk.Frame(self, style="Card.TFrame")
+        # Карточка-контейнер с тонкой внешней рамкой
+        self.card_border = ttk.Frame(self, style="CardBorder.TFrame", padding=1)
+        self.card_border.grid(row=0, column=0, sticky="nsew")
+        self.card_border.columnconfigure(0, weight=1)
+        self.card_border.rowconfigure(0, weight=1)
+
+        self.card = ttk.Frame(self.card_border, style="Card.TFrame")
         self.card.grid(row=0, column=0, sticky="nsew")
         self.card.columnconfigure(0, weight=1)
         self.card.rowconfigure(4, weight=1)
 
         # Единая верхняя панель кнопок действий
-        self.toolbar_frame = ttk.Frame(self.card, style="Header.TFrame", padding=(18, 10, 18, 10))
+        self.toolbar_frame = ttk.Frame(self.card, style="Header.TFrame", padding=(20, 9, 20, 9))
         self.toolbar_frame.grid(row=0, column=0, sticky="ew")
         self.toolbar_frame.columnconfigure(1, weight=1)
 
@@ -77,15 +85,19 @@ class RecipeDetailPanel(ttk.Frame):
             style="Accent.TButton",
             command=self.on_new,
         )
-        self.new_recipe_btn.pack(side="left", padx=(0, 6))
+        self.new_recipe_btn.pack(side="left", padx=(0, 8))
 
         if self.on_web_search is not None:
             self.web_search_btn = ttk.Button(
                 left_actions,
-                text="Поиск в сети",
+                text="⌕ Поиск в сети",
+                style="Subtle.TButton",
                 command=self.on_web_search,
             )
             self.web_search_btn.pack(side="left")
+            ToolTip(self.web_search_btn, "Найти рецепт в базах Fuji X Weekly и Film.Recipes")
+
+        ToolTip(self.new_recipe_btn, "Создать новый рецепт (Ctrl+N)")
 
         self.context_actions_frame = ttk.Frame(self.toolbar_frame, style="Header.TFrame")
         self.context_actions_frame.grid(row=0, column=2, sticky="e", padx=(12, 0))
@@ -93,7 +105,7 @@ class RecipeDetailPanel(ttk.Frame):
         ttk.Separator(self.card, orient="horizontal").grid(row=1, column=0, sticky="ew")
 
         # Шапка карточки выбранного рецепта (фиксирована сверху)
-        self.header_frame = ttk.Frame(self.card, style="Header.TFrame", padding=(18, 12, 18, 12))
+        self.header_frame = ttk.Frame(self.card, style="Header.TFrame", padding=(20, 12, 20, 11))
         self.header_frame.grid(row=2, column=0, sticky="ew")
         ttk.Separator(self.card, orient="horizontal").grid(row=3, column=0, sticky="ew")
 
@@ -115,7 +127,7 @@ class RecipeDetailPanel(ttk.Frame):
         self.canvas.grid(row=0, column=0, sticky="nsew")
         self.v_scroll.grid(row=0, column=1, sticky="ns")
 
-        self.content_frame = ttk.Frame(self.canvas, style="Card.TFrame", padding=(18, 14, 18, 16))
+        self.content_frame = ttk.Frame(self.canvas, style="Card.TFrame", padding=(20, 12, 20, 14))
         self._canvas_window = self.canvas.create_window(
             (0, 0), window=self.content_frame, anchor="nw"
         )
@@ -157,6 +169,8 @@ class RecipeDetailPanel(ttk.Frame):
 
     def _on_canvas_configure(self, event: tk.Event[tk.Canvas]) -> None:
         self.canvas.itemconfigure(self._canvas_window, width=event.width)
+        if self._title_label is not None and self._title_label.winfo_exists():
+            self._title_label.configure(wraplength=max(200, event.width - 300))
 
     def _bind_mousewheel(self, widget: tk.Misc) -> None:
         widget.bind_all("<Button-4>", self._on_mousewheel_linux, add="+")
@@ -224,7 +238,7 @@ class RecipeDetailPanel(ttk.Frame):
                 insertbackground=PALETTE["text"],
                 selectbackground=PALETTE["select_bg"],
                 selectforeground=PALETTE["select_fg"],
-                highlightbackground=PALETTE["border"],
+                highlightbackground=PALETTE["border_strong"],
                 highlightcolor=PALETTE["accent"],
             )
 
@@ -236,6 +250,7 @@ class RecipeDetailPanel(ttk.Frame):
         for child in self.content_frame.winfo_children():
             child.destroy()
         self.notes_text_widget = None
+        self._title_label = None
         self.canvas.yview_moveto(0.0)
 
     def show_empty(self) -> None:
@@ -254,14 +269,566 @@ class RecipeDetailPanel(ttk.Frame):
         ).grid(row=0, column=0, sticky="w")
 
         self.content_frame.columnconfigure(0, weight=1)
-        empty_box = ttk.Frame(self.content_frame, style="Card.TFrame", padding=(0, 36))
+        empty_box = ttk.Frame(self.content_frame, style="Card.TFrame", padding=(24, 56))
         empty_box.grid(row=0, column=0, sticky="n")
 
+        ttk.Label(empty_box, text="◐", style="EmptyIcon.TLabel").pack(pady=(0, 8))
         ttk.Label(
             empty_box,
-            text="Выберите рецепт в списке слева, создайте новый или найдите в сети.",
+            text="Выберите рецепт для просмотра",
+            style="SectionTitle.TLabel",
+        ).pack(pady=(0, 6))
+        ttk.Label(
+            empty_box,
+            text="Откройте нужный рецепт в списке слева, создайте свой профиль или найдите его в сети.",
             style="CardMuted.TLabel",
-        ).pack(pady=(0, 12))
+        ).pack()
+
+    @staticmethod
+    def _create_header_graph_tile(
+        parent: tk.Misc,
+        caption: str,
+        width: int = 112,
+        height: int = 78,
+    ) -> tuple[tk.Frame, tk.Canvas]:
+        """Создаёт общую мини-карточку графика для шапки рецепта."""
+        wrap = tk.Frame(
+            parent,
+            bg=PALETTE["surface_alt"],
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+            padx=6,
+            pady=5,
+        )
+        cv = tk.Canvas(
+            wrap,
+            width=width,
+            height=height,
+            bg=PALETTE["surface_alt"],
+            highlightthickness=0,
+            bd=0,
+        )
+        cv.pack()
+        ttk.Label(wrap, text=caption, style="ParamName.TLabel").pack(pady=(2, 0))
+        return wrap, cv
+
+    def _get_wb_shift_gradient(self, side: int) -> tk.PhotoImage:
+        """Создаёт и кэширует 2D-градиент для квадрата сдвига ББ."""
+        dark = is_dark_theme()
+        key = ("wb2d", side, get_active_theme())
+        cached = self._grad_cache.get(key)
+        if cached is not None:
+            return cached
+
+        if dark:
+            base = (44, 50, 60) if get_active_theme() == "dark" else (48, 48, 48)
+            c_left = (48, 162, 184)    # Cyan (-R)
+            c_right = (196, 76, 70)    # Red (+R)
+            c_top = (66, 118, 206)     # Blue (+B)
+            c_bottom = (196, 150, 50)  # Yellow (-B)
+        else:
+            base = (246, 245, 242)
+            c_left = (68, 194, 216)
+            c_right = (232, 94, 86)
+            c_top = (82, 138, 236)
+            c_bottom = (234, 184, 66)
+
+        rows: list[str] = []
+        denom = max(1, side - 1)
+        for y in range(side):
+            ny = (0.5 - y / denom) * 2.0
+            wy = abs(ny)
+            cy_rgb = c_top if ny >= 0 else c_bottom
+            row_cols: list[str] = []
+            for x in range(side):
+                nx = (x / denom - 0.5) * 2.0
+                wx = abs(nx)
+                cx_rgb = c_right if nx >= 0 else c_left
+                w_sum = wx + wy
+                if w_sum == 0:
+                    r, g, b = base
+                else:
+                    tx = (cx_rgb[0] * wx + cy_rgb[0] * wy) / w_sum
+                    ty = (cx_rgb[1] * wx + cy_rgb[1] * wy) / w_sum
+                    tz = (cx_rgb[2] * wx + cy_rgb[2] * wy) / w_sum
+                    strength = min(0.86, w_sum * 0.45)
+                    r = int(base[0] + (tx - base[0]) * strength)
+                    g = int(base[1] + (ty - base[1]) * strength)
+                    b = int(base[2] + (tz - base[2]) * strength)
+                row_cols.append(f"#{r:02x}{g:02x}{b:02x}")
+            rows.append("{" + " ".join(row_cols) + "}")
+
+        img = tk.PhotoImage(master=self, width=side, height=side)
+        img.put(" ".join(rows))
+        self._grad_cache[key] = img
+        return img
+
+    def _get_temp_bar_gradient(self, width: int, height: int) -> tk.PhotoImage:
+        """Создаёт и кэширует горизонтальный градиент шкалы Кельвинов (2500K..10000K)."""
+        key = ("kelvin", width, height)
+        cached = self._grad_cache.get(key)
+        if cached is not None:
+            return cached
+
+        stops = (
+            (0.00, (238, 140, 56)),   # 2500K — тёплый янтарный
+            (0.18, (246, 188, 102)),  # 3850K — мягкий тёплый
+            (0.40, (248, 245, 236)),  # 5500K — дневной нейтральный
+            (0.68, (132, 180, 238)),  # 7600K — прохладный голубой
+            (1.00, (54, 110, 212)),   # 10000K — холодный синий
+        )
+
+        row_cols: list[str] = []
+        denom = max(1, width - 1)
+        for x in range(width):
+            t = x / denom
+            r, g, b = stops[-1][1]
+            for idx in range(len(stops) - 1):
+                t0, c0 = stops[idx]
+                t1, c1 = stops[idx + 1]
+                if t <= t1:
+                    f = (t - t0) / max(1e-6, t1 - t0)
+                    r = int(c0[0] + (c1[0] - c0[0]) * f)
+                    g = int(c0[1] + (c1[1] - c0[1]) * f)
+                    b = int(c0[2] + (c1[2] - c0[2]) * f)
+                    break
+            row_cols.append(f"#{r:02x}{g:02x}{b:02x}")
+
+        row_str = "{" + " ".join(row_cols) + "}"
+        img = tk.PhotoImage(master=self, width=width, height=height)
+        img.put(" ".join([row_str] * height))
+        self._grad_cache[key] = img
+        return img
+
+    @staticmethod
+    def _resolve_wb_kelvin(white_balance: str, wb_kelvin: str) -> tuple[int | None, str]:
+        """Возвращает (температура K или None для Auto, подпись для шкалы ББ)."""
+        wb = (white_balance or "").strip()
+        wb_low = wb.casefold()
+        if not wb or wb_low.startswith("auto"):
+            return None, wb or "Auto"
+
+        if wb_low == "kelvin":
+            match = re.search(r"(\d{4,5})", wb_kelvin or "")
+            if match:
+                k_val = int(match.group(1))
+                return k_val, f"Kelvin · {k_val}K"
+            return None, "Kelvin (не задан)"
+
+        preset_kelvins = {
+            "incandescent": (3200, "Incandescent · ~3200K"),
+            "fluorescent 2": (3700, "Fluorescent 2 · ~3700K"),
+            "fluorescent 3": (4200, "Fluorescent 3 · ~4200K"),
+            "underwater": (5000, "Underwater · ~5000K"),
+            "daylight": (5500, "Daylight · ~5500K"),
+            "fluorescent 1": (6500, "Fluorescent 1 · ~6500K"),
+            "shade": (7500, "Shade · ~7500K"),
+        }
+        if wb_low in preset_kelvins:
+            return preset_kelvins[wb_low]
+
+        match = re.search(r"(\d{4,5})", wb)
+        if match:
+            k_val = int(match.group(1))
+            return k_val, f"{k_val}K"
+        return None, wb
+
+    def _draw_wb_temp_scale(
+        self,
+        parent: tk.Misc,
+        white_balance: str,
+        wb_kelvin: str,
+    ) -> ttk.Frame:
+        """Строит высокую градиентную шкалу цветовых температур со всеми подписями внутри."""
+        kelvin, label_text = self._resolve_wb_kelvin(white_balance, wb_kelvin)
+
+        outer = ttk.Frame(parent, style="Header.TFrame")
+        outer.columnconfigure(0, weight=1)
+
+        cv = tk.Canvas(
+            outer,
+            height=42,
+            bg=PALETTE["surface"],
+            highlightthickness=0,
+            bd=0,
+        )
+        cv.grid(row=0, column=0, sticky="ew")
+
+        def render_scale(_event: tk.Event[tk.Canvas] | None = None) -> None:
+            cv.delete("all")
+            total_w = cv.winfo_width()
+            if total_w < 80:
+                total_w = 340
+            pad_x = 1
+            track_w = max(80, total_w - 2 * pad_x)
+            track_h = 34
+            y_top = 4
+            y_bot = y_top + track_h
+
+            img = self._get_temp_bar_gradient(track_w, track_h)
+            cv._temp_img = img  # type: ignore[attr-defined]
+            cv.create_image(pad_x, y_top, image=img, anchor="nw")
+            cv.create_rectangle(
+                pad_x,
+                y_top,
+                pad_x + track_w,
+                y_bot,
+                outline=PALETTE["border_strong"],
+                width=1,
+            )
+
+            # Тонкая центральная риска 5500K
+            x_5500 = pad_x + ((5500 - 2500) / 7500.0) * track_w
+            cv.create_line(x_5500, y_top + 1, x_5500, y_bot - 1, fill="#c4c9d4", dash=(2, 2), width=1)
+
+            # Маркер активного значения (только если ББ не Auto и температура известна)
+            marker_x: float | None = None
+            if kelvin is not None:
+                clamped = max(2500, min(10000, kelvin))
+                marker_x = pad_x + ((clamped - 2500) / 7500.0) * track_w
+                # Контрастная двойная линия (светлая обводка + тёмный стержень)
+                cv.create_line(marker_x + 1, y_top + 1, marker_x + 1, y_bot - 1, fill="#ffffff", width=1.5)
+                cv.create_line(marker_x - 1, y_top + 1, marker_x - 1, y_bot - 1, fill="#ffffff", width=1.5)
+                cv.create_line(marker_x, y_top, marker_x, y_bot, fill="#181d27", width=2)
+                # Указатели сверху и снизу шкалы
+                cv.create_polygon(
+                    marker_x - 4,
+                    y_top - 3,
+                    marker_x + 4,
+                    y_top - 3,
+                    marker_x,
+                    y_top + 3,
+                    fill="#181d27",
+                    outline="#ffffff",
+                    width=1,
+                )
+                cv.create_polygon(
+                    marker_x - 4,
+                    y_bot + 3,
+                    marker_x + 4,
+                    y_bot + 3,
+                    marker_x,
+                    y_bot - 3,
+                    fill="#181d27",
+                    outline="#ffffff",
+                    width=1,
+                )
+
+            # Все подписи внутри градиента
+            title_font = ui_font(8, "bold")
+            tick_font = ui_font(7, "bold")
+
+            # Левый верх: заголовок шкалы
+            cv.create_text(
+                pad_x + 8,
+                y_top + 10,
+                text="Цветовая температура",
+                anchor="w",
+                fill="#2c1d0e",
+                font=title_font,
+            )
+
+            # Правый верх: компактная плашка с текущим значением ББ внутри градиента
+            val_id = cv.create_text(
+                pad_x + track_w - 10,
+                y_top + 10,
+                text=label_text,
+                anchor="e",
+                fill=PALETTE["text"] if kelvin is not None else PALETTE["muted"],
+                font=title_font,
+            )
+            bbox = cv.bbox(val_id)
+            if bbox is not None:
+                bx0, by0, bx1, by1 = bbox
+                pill = cv.create_rectangle(
+                    bx0 - 6,
+                    by0 - 1,
+                    bx1 + 6,
+                    by1 + 1,
+                    fill=PALETTE["surface"],
+                    outline=PALETTE["border_strong"],
+                    width=1,
+                )
+                cv.tag_lower(pill, val_id)
+
+            # Нижняя строка внутри градиента: 2500K · 5500K · 10000K
+            y_ticks = y_bot - 7
+            cv.create_text(
+                pad_x + 8,
+                y_ticks,
+                text="2500K",
+                anchor="w",
+                fill="#3d2712",
+                font=tick_font,
+            )
+
+            if marker_x is not None and abs(marker_x - x_5500) < 22:
+                # Смещаем подпись 5500K вправо от линии маркера, чтобы линия её не перечёркивала
+                cv.create_text(
+                    marker_x + 5,
+                    y_ticks,
+                    text="5500K",
+                    anchor="w",
+                    fill="#374151",
+                    font=tick_font,
+                )
+            else:
+                cv.create_text(
+                    x_5500,
+                    y_ticks,
+                    text="5500K",
+                    anchor="center",
+                    fill="#374151",
+                    font=tick_font,
+                )
+
+            cv.create_text(
+                pad_x + track_w - 8,
+                y_ticks,
+                text="10000K",
+                anchor="e",
+                fill="#f0f6ff",
+                font=tick_font,
+            )
+
+        cv.bind("<Configure>", render_scale)
+        render_scale()
+        return outer
+
+    @staticmethod
+    def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+        s = hex_color.strip().lstrip("#")
+        if len(s) != 6:
+            return (128, 128, 128)
+        return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+
+    @staticmethod
+    def _sample_tone_curve_by_col(highlights: float, shadows: float, width: int) -> list[float]:
+        """Возвращает нормализованные значения y(x) ∈ [0..1] для каждого пикселя по ширине."""
+        y_sh = max(0.06, min(0.45, 0.25 - shadows * 0.035))
+        y_hi = max(0.55, min(0.94, 0.75 + highlights * 0.035))
+        knots = [(0.0, 0.0), (0.25, y_sh), (0.5, 0.5), (0.75, y_hi), (1.0, 1.0)]
+
+        # Параметрический Catmull-Rom сплайн с последующей линейной интерполяцией на регулярную сетку x
+        raw_x: list[float] = []
+        raw_y: list[float] = []
+        steps = 16
+        for i in range(len(knots) - 1):
+            p0 = knots[max(0, i - 1)]
+            p1 = knots[i]
+            p2 = knots[i + 1]
+            p3 = knots[min(len(knots) - 1, i + 2)]
+            for s in range(steps + (1 if i == len(knots) - 2 else 0)):
+                t = s / steps
+                t2 = t * t
+                t3 = t2 * t
+                vx = 0.5 * (
+                    2 * p1[0]
+                    + (-p0[0] + p2[0]) * t
+                    + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
+                    + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+                )
+                vy = 0.5 * (
+                    2 * p1[1]
+                    + (-p0[1] + p2[1]) * t
+                    + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
+                    + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+                )
+                raw_x.append(max(0.0, min(1.0, vx)))
+                raw_y.append(max(0.02, min(0.98, vy)))
+
+        denom = max(1, width - 1)
+        result: list[float] = []
+        seg = 0
+        last = len(raw_x) - 1
+        for ix in range(width):
+            target_x = ix / denom
+            while seg < last - 1 and raw_x[seg + 1] < target_x:
+                seg += 1
+            x0, x1 = raw_x[seg], raw_x[seg + 1]
+            y0, y1 = raw_y[seg], raw_y[seg + 1]
+            frac = (target_x - x0) / max(1e-6, x1 - x0)
+            frac = max(0.0, min(1.0, frac))
+            result.append(y0 + (y1 - y0) * frac)
+        return result
+
+    def _get_tone_curve_bg(self, width: int, height: int) -> tk.PhotoImage:
+        """Создаёт и кэширует ч/б градиент распределения света на всю площадь тоновой кривой."""
+        theme = get_active_theme()
+        key = ("tone_bg", theme, width, height)
+        cached = self._grad_cache.get(key)
+        if cached is not None:
+            return cached
+
+        bg_r, bg_g, bg_b = self._hex_to_rgb(PALETTE["surface_alt"])
+        # Плавный градиент от чёрного слева к белому справа с мягким балансом под тему
+        alpha = 0.78 if not is_dark_theme() else 0.72
+        denom_x = max(1, width - 1)
+
+        row_cols: list[str] = []
+        for ix in range(width):
+            lum = 12 + (ix / denom_x) * 240
+            r = int(bg_r + (lum - bg_r) * alpha)
+            g = int(bg_g + (lum - bg_g) * alpha)
+            b = int(bg_b + (lum - bg_b) * alpha)
+            row_cols.append(f"#{r:02x}{g:02x}{b:02x}")
+
+        row_str = "{" + " ".join(row_cols) + "}"
+        img = tk.PhotoImage(master=self, width=width, height=height)
+        img.put(" ".join([row_str] * height))
+        self._grad_cache[key] = img
+        return img
+
+    def _draw_tone_curve(self, parent: tk.Misc, highlights: float, shadows: float) -> tk.Frame:
+        """Строит компактный индикатор тоновой кривой на фоне ч/б градиента."""
+        w, h = 112, 78
+        wrap, cv = self._create_header_graph_tile(
+            parent,
+            caption=f"Тон  H {format_tone_value(highlights)} / S {format_tone_value(shadows)}",
+            width=w,
+            height=h,
+        )
+
+        pad_x = 9
+        plot_y0 = 10
+        plot_y1 = 66
+        pw = w - 2 * pad_x
+        ph = plot_y1 - plot_y0
+
+        y_by_col = self._sample_tone_curve_by_col(highlights, shadows, pw)
+
+        # Градиент от чёрного к белому на всю площадь графика (выше и ниже кривой)
+        bg_img = self._get_tone_curve_bg(pw, ph)
+        cv._tone_bg_img = bg_img  # type: ignore[attr-defined]
+        cv.create_image(pad_x, plot_y0, image=bg_img, anchor="nw")
+
+        # Сетка, диагональная опорная линия и рамка
+        grid_color = "#7d8592" if is_dark_theme() else "#969eab"
+        for frac in (0.25, 0.5, 0.75):
+            gx = pad_x + pw * frac
+            gy = plot_y0 + ph * frac
+            cv.create_line(gx, plot_y0, gx, plot_y1, fill=grid_color, dash=(2, 2), width=1)
+            cv.create_line(pad_x, gy, pad_x + pw, gy, fill=grid_color, dash=(2, 2), width=1)
+        cv.create_line(
+            pad_x,
+            plot_y1,
+            pad_x + pw,
+            plot_y0,
+            fill=grid_color,
+            dash=(2, 2),
+            width=1,
+        )
+        cv.create_rectangle(pad_x, plot_y0, pad_x + pw, plot_y1, outline=PALETTE["border_strong"], width=1)
+
+        # Линия тоновой кривой поверх градиента
+        pts: list[float] = []
+        denom_x = max(1, pw - 1)
+        for ix in range(0, pw, 2):
+            pts.extend([pad_x + ix, plot_y1 - y_by_col[ix] * ph])
+        if (pw - 1) % 2 != 0:
+            pts.extend([pad_x + denom_x, plot_y1 - y_by_col[-1] * ph])
+
+        if get_active_theme() == "gray":
+            cv.create_line(*pts, fill="#191919", width=3.8, smooth=True)
+            cv.create_line(*pts, fill="#ffffff", width=2.0, smooth=True)
+        else:
+            cv.create_line(*pts, fill="#ffffff", width=3.6, smooth=True)
+            cv.create_line(*pts, fill=PALETTE["curve_line"], width=2.2, smooth=True)
+        return wrap
+
+    def _draw_wb_shift(self, parent: tk.Misc, shift_red: int, shift_blue: int) -> tk.Frame:
+        """Строит 2D-квадрат сдвига баланса белого с цветным градиентом (R / Cy, B / Ye)."""
+        w, h = 112, 78
+        wrap, cv = self._create_header_graph_tile(
+            parent,
+            caption=f"ББ  R {format_signed_int(shift_red)} / B {format_signed_int(shift_blue)}",
+            width=w,
+            height=h,
+        )
+
+        cx, cy = w / 2, h / 2
+        side = 56
+        half = side / 2
+        x0, x1 = cx - half, cx + half
+        y0, y1 = cy - half, cy + half
+
+        # Цветной градиентный фон квадрата
+        grad_img = self._get_wb_shift_gradient(side)
+        cv._wb_img = grad_img  # type: ignore[attr-defined]
+        cv.create_image(cx, cy, image=grad_img, anchor="center")
+
+        # Внутренняя сетка (-9 .. +9) и рамка
+        grid_color = "#7D8592" if is_dark_theme() else "#9FA6B2"
+        for frac in (-0.5, 0.0, 0.5):
+            gx = cx + half * frac
+            gy = cy + half * frac
+            cv.create_line(gx, y0, gx, y1, fill=grid_color, width=1, dash=() if frac == 0.0 else (2, 2))
+            cv.create_line(x0, gy, x1, gy, fill=grid_color, width=1, dash=() if frac == 0.0 else (2, 2))
+
+        cv.create_rectangle(x0, y0, x1, y1, outline=PALETTE["border_strong"], width=1)
+
+        axis_font = ui_font(7, "bold")
+        cv.create_text(x0 - 10, cy, text="Cy", fill="#38ADC4", font=axis_font)
+        cv.create_text(x1 + 9, cy, text="R", fill="#DC584E", font=axis_font)
+        cv.create_text(cx, y0 - 6, text="B", fill="#4E83E3", font=axis_font)
+        cv.create_text(cx, y1 + 6, text="Ye", fill="#D9A338", font=axis_font)
+
+        # Позиция сдвига (R: -9..+9 по X, B: -9..+9 вверх по Y)
+        r_clamped = max(-9, min(9, shift_red))
+        b_clamped = max(-9, min(9, shift_blue))
+        px = cx + (r_clamped / 9.0) * half
+        py = cy - (b_clamped / 9.0) * half
+
+        marker_fg = PALETTE["text"]
+        if r_clamped != 0 or b_clamped != 0:
+            cv.create_line(cx, cy, px, py, fill=marker_fg, width=1.6)
+
+        dot_r = 4.2
+        cv.create_oval(
+            px - dot_r,
+            py - dot_r,
+            px + dot_r,
+            py + dot_r,
+            fill="#FFFFFF",
+            outline=marker_fg,
+            width=1.8,
+        )
+        return wrap
+
+    def _render_param_section(
+        self,
+        row: int,
+        title: str,
+        items: list[tuple[str, str]],
+        cols: int = 2,
+    ) -> None:
+        ttk.Label(
+            self.content_frame,
+            text=title,
+            style="Eyebrow.TLabel",
+        ).grid(row=row, column=0, sticky="w", pady=(9 if row > 0 else 0, 3))
+
+        grid_frame = ttk.Frame(self.content_frame, style="Card.TFrame")
+        grid_frame.grid(row=row + 1, column=0, sticky="ew")
+        for c in range(cols):
+            grid_frame.columnconfigure(c, weight=1, uniform=f"pcol_{row}")
+
+        for idx, (label, value) in enumerate(items):
+            r = idx // cols
+            c = idx % cols
+            cell = tk.Frame(
+                grid_frame,
+                bg=PALETTE["surface_alt"],
+                highlightbackground=PALETTE["border"],
+                highlightthickness=1,
+                padx=10,
+                pady=5,
+            )
+            padx_left = 0 if c == 0 else 3
+            padx_right = 0 if c == cols - 1 else 3
+            cell.grid(row=r, column=c, sticky="ew", padx=(padx_left, padx_right), pady=2)
+            ttk.Label(cell, text=label, style="ParamName.TLabel").pack(anchor="w")
+            ttk.Label(cell, text=value or "—", style="ParamValue.TLabel").pack(anchor="w", pady=(1, 0))
 
     def show_recipe(self, recipe: Recipe) -> None:
         """Отображает карточку рецепта в режиме просмотра."""
@@ -269,7 +836,7 @@ class RecipeDetailPanel(ttk.Frame):
         self._current_recipe = recipe
         self._initial_snapshot = {}
         self._clear_containers()
-        self.new_recipe_btn.configure(style="TButton")
+        self.new_recipe_btn.configure(style="Subtle.TButton")
 
         # Кнопки действий в едином верхнем ряду
         ttk.Button(
@@ -282,6 +849,7 @@ class RecipeDetailPanel(ttk.Frame):
         ttk.Button(
             self.context_actions_frame,
             text="Дублировать",
+            style="Subtle.TButton",
             command=lambda: self.on_duplicate(recipe),
         ).pack(side="left", padx=(0, 6))
 
@@ -292,24 +860,34 @@ class RecipeDetailPanel(ttk.Frame):
             command=self.on_delete,
         ).pack(side="left")
 
-        # Шапка с названием и бейджами
+        # Шапка с названием, бейджами и мини-графиком тоновой кривой
         self.header_frame.columnconfigure(0, weight=1)
-        ttk.Label(self.header_frame, text=recipe.name, style="Title.TLabel").grid(
-            row=0, column=0, sticky="w"
-        )
+        header_left = ttk.Frame(self.header_frame, style="Header.TFrame")
+        header_left.grid(row=0, column=0, sticky="nsew", padx=(0, 14))
+        header_left.columnconfigure(0, weight=1)
 
-        badges_row = ttk.Frame(self.header_frame, style="Header.TFrame")
+        canvas_w = self.canvas.winfo_width()
+        wrap_w = max(200, canvas_w - 300) if canvas_w > 260 else 420
+        self._title_label = ttk.Label(
+            header_left,
+            text=recipe.name,
+            style="Title.TLabel",
+            wraplength=wrap_w,
+        )
+        self._title_label.grid(row=0, column=0, sticky="w")
+
+        badges_row = ttk.Frame(header_left, style="Header.TFrame")
         badges_row.grid(row=1, column=0, sticky="w", pady=(8, 0))
 
         ttk.Label(
             badges_row,
-            text=f"Базовый рецепт: {recipe.film_simulation}",
+            text=recipe.film_simulation,
             style="BadgeSim.TLabel",
-        ).pack(side="left", padx=(0, 8))
+        ).pack(side="left", padx=(0, 6))
 
         ttk.Label(
             badges_row,
-            text=f"Сенсор: {recipe.sensor}",
+            text=recipe.sensor,
             style="BadgeSensor.TLabel",
         ).pack(side="left")
 
@@ -317,88 +895,115 @@ class RecipeDetailPanel(ttk.Frame):
             ttk.Label(
                 badges_row,
                 text=f"Автор: {recipe.author}",
-                style="BadgeSensor.TLabel",
-            ).pack(side="left", padx=(8, 0))
+                style="BadgeAuthor.TLabel",
+            ).pack(side="left", padx=(6, 0))
 
-        # Сетка параметров
+        temp_scale = self._draw_wb_temp_scale(
+            header_left,
+            white_balance=recipe.white_balance,
+            wb_kelvin=recipe.wb_kelvin,
+        )
+        temp_scale.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+
+        indicators_row = ttk.Frame(self.header_frame, style="Header.TFrame")
+        indicators_row.grid(row=0, column=1, sticky="ne")
+
+        wb_widget = self._draw_wb_shift(
+            indicators_row,
+            shift_red=recipe.wb_shift_red,
+            shift_blue=recipe.wb_shift_blue,
+        )
+        wb_widget.pack(side="left", padx=(0, 8))
+
+        curve_widget = self._draw_tone_curve(
+            indicators_row,
+            highlights=recipe.highlights,
+            shadows=recipe.shadows,
+        )
+        curve_widget.pack(side="left")
+
+        # Группированные параметры рецепта
         self.content_frame.columnconfigure(0, weight=1)
 
-        ttk.Label(
-            self.content_frame,
-            text="Параметры рецепта",
-            style="SectionTitle.TLabel",
-        ).grid(row=0, column=0, sticky="w", pady=(0, 8))
+        self._render_param_section(
+            0,
+            "ПЛЁНКА И ЦВЕТ",
+            [
+                ("Базовая симуляция", recipe.film_simulation),
+                ("Баланс белого и сдвиг", recipe.wb_display()),
+                ("Цвет (Color)", format_signed_int(recipe.color)),
+                ("Color Chrome Effect", recipe.color_chrome_effect),
+                ("Color Chrome FX Blue", recipe.color_chrome_fx_blue),
+                ("Зернистость (Grain)", recipe.grain_effect),
+            ],
+            cols=3,
+        )
 
-        params_grid = ttk.Frame(self.content_frame, style="Card.TFrame")
-        params_grid.grid(row=1, column=0, sticky="ew")
-        params_grid.columnconfigure(0, weight=1, uniform="col")
-        params_grid.columnconfigure(1, weight=1, uniform="col")
+        self._render_param_section(
+            2,
+            "ТОН И ЭКСПОЗИЦИЯ",
+            [
+                ("Динамический диапазон", recipe.dynamic_range),
+                ("ISO", recipe.iso),
+                ("Света (Highlights)", format_tone_value(recipe.highlights)),
+                ("Сенсор", recipe.sensor),
+                ("Экспокоррекция", recipe.exposure_compensation),
+                ("Тени (Shadows)", format_tone_value(recipe.shadows)),
+            ],
+            cols=3,
+        )
 
-        items = [
-            ("Базовая симуляция", recipe.film_simulation),
-            ("Сенсор", recipe.sensor),
-            ("Динамический диапазон", recipe.dynamic_range),
-            ("Зернистость (Grain)", recipe.grain_effect),
-            ("Color Chrome Effect", recipe.color_chrome_effect),
-            ("Color Chrome FX Blue", recipe.color_chrome_fx_blue),
-            ("Баланс белого и сдвиг", recipe.wb_display()),
-            ("ISO", recipe.iso),
-            ("Света (Highlights)", format_tone_value(recipe.highlights)),
-            ("Тени (Shadows)", format_tone_value(recipe.shadows)),
-            ("Цвет (Color)", format_signed_int(recipe.color)),
-            ("Резкость (Sharpness)", format_signed_int(recipe.sharpness)),
-            ("Шумоподавление (NR)", format_signed_int(recipe.noise_reduction)),
-            ("Чёткость (Clarity)", format_signed_int(recipe.clarity)),
-            ("Экспокоррекция", recipe.exposure_compensation),
-            ("Автор", recipe.author or "—"),
-        ]
-
-        for idx, (label, value) in enumerate(items):
-            r = idx // 2
-            c = idx % 2
-            cell = tk.Frame(
-                params_grid,
-                bg=PALETTE["surface_alt"],
-                highlightbackground=PALETTE["border"],
-                highlightthickness=1,
-                padx=10,
-                pady=6,
-            )
-            cell.grid(row=r, column=c, sticky="ew", padx=(0 if c == 0 else 4, 4 if c == 0 else 0), pady=3)
-            ttk.Label(cell, text=label, style="ParamName.TLabel").pack(anchor="w")
-            ttk.Label(cell, text=value or "—", style="ParamValue.TLabel").pack(anchor="w", pady=(2, 0))
+        self._render_param_section(
+            4,
+            "ДЕТАЛИЗАЦИЯ И ИСТОЧНИК",
+            [
+                ("Резкость (Sharpness)", format_signed_int(recipe.sharpness)),
+                ("Шумоподавление (NR)", format_signed_int(recipe.noise_reduction)),
+                ("Чёткость (Clarity)", format_signed_int(recipe.clarity)),
+                ("Автор", recipe.author or "—"),
+            ],
+            cols=4,
+        )
 
         # Блок заметок и рекомендаций
         ttk.Label(
             self.content_frame,
-            text="Информация, замечания и рекомендации по применению",
-            style="SectionTitle.TLabel",
-        ).grid(row=2, column=0, sticky="w", pady=(16, 6))
+            text="ИНФОРМАЦИЯ, ЗАМЕЧАНИЯ И РЕКОМЕНДАЦИИ",
+            style="Eyebrow.TLabel",
+        ).grid(row=6, column=0, sticky="w", pady=(10, 4))
 
-        notes_box = ttk.Frame(self.content_frame, style="Card.TFrame")
-        notes_box.grid(row=3, column=0, sticky="nsew")
-        notes_box.columnconfigure(0, weight=1)
-        notes_box.rowconfigure(0, weight=1)
+        notes_wrap = tk.Frame(
+            self.content_frame,
+            bg=PALETTE["surface_alt"],
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+            padx=2,
+            pady=2,
+        )
+        notes_wrap.grid(row=7, column=0, sticky="nsew")
+        notes_wrap.columnconfigure(0, weight=1)
+        notes_wrap.rowconfigure(0, weight=1)
 
         text_font = tkfont.nametofont("TkTextFont")
         notes_text = tk.Text(
-            notes_box,
-            height=9,
+            notes_wrap,
+            height=6,
             wrap="word",
             font=text_font,
             bg=PALETTE["surface_alt"],
             fg=PALETTE["text"],
             selectbackground=PALETTE["select_bg"],
             selectforeground=PALETTE["select_fg"],
-            relief="solid",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=PALETTE["border"],
-            highlightcolor=PALETTE["border"],
-            padx=10,
-            pady=8,
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            padx=12,
+            pady=10,
+            spacing1=3,
+            spacing2=4,
+            spacing3=3,
         )
-        notes_scroll = ttk.Scrollbar(notes_box, orient="vertical", command=notes_text.yview)
+        notes_scroll = ttk.Scrollbar(notes_wrap, orient="vertical", command=notes_text.yview)
         notes_text.configure(yscrollcommand=notes_scroll.set)
 
         content = recipe.notes.strip() or "Замечания и рекомендации не добавлены."
@@ -448,7 +1053,7 @@ class RecipeDetailPanel(ttk.Frame):
         self.var_author.set(recipe.author)
 
         # Кнопки сохранения/отмены в едином верхнем ряду
-        self.new_recipe_btn.configure(style="TButton")
+        self.new_recipe_btn.configure(style="Subtle.TButton")
         ttk.Button(
             self.context_actions_frame,
             text="Сохранить",
@@ -459,6 +1064,7 @@ class RecipeDetailPanel(ttk.Frame):
         ttk.Button(
             self.context_actions_frame,
             text="Отмена",
+            style="Subtle.TButton",
             command=self.on_cancel_edit,
         ).pack(side="left")
 
@@ -598,9 +1204,9 @@ class RecipeDetailPanel(ttk.Frame):
         # Поле заметок и рекомендаций по применению
         ttk.Label(
             self.content_frame,
-            text="Информация, замечания и рекомендации по применению",
-            style="SectionTitle.TLabel",
-        ).grid(row=1, column=0, sticky="w", pady=(14, 6))
+            text="ИНФОРМАЦИЯ, ЗАМЕЧАНИЯ И РЕКОМЕНДАЦИИ",
+            style="Eyebrow.TLabel",
+        ).grid(row=1, column=0, sticky="w", pady=(16, 6))
 
         notes_box = ttk.Frame(self.content_frame, style="Card.TFrame")
         notes_box.grid(row=2, column=0, sticky="nsew")
@@ -618,13 +1224,16 @@ class RecipeDetailPanel(ttk.Frame):
             insertbackground=PALETTE["text"],
             selectbackground=PALETTE["select_bg"],
             selectforeground=PALETTE["select_fg"],
-            relief="solid",
-            bd=1,
+            relief="flat",
+            bd=0,
             highlightthickness=1,
-            highlightbackground=PALETTE["border"],
+            highlightbackground=PALETTE["border_strong"],
             highlightcolor=PALETTE["accent"],
-            padx=10,
-            pady=8,
+            padx=12,
+            pady=10,
+            spacing1=3,
+            spacing2=4,
+            spacing3=3,
         )
         notes_scroll = ttk.Scrollbar(notes_box, orient="vertical", command=notes_text.yview)
         notes_text.configure(yscrollcommand=notes_scroll.set)

@@ -13,11 +13,11 @@ from storage import RecipeStorage
 from web_search import WebSearchClient
 from .recipe_detail_panel import RecipeDetailPanel
 from .recipe_list_panel import RecipeListPanel
-from .theme import THEME_LABELS, apply_theme, normalize_theme_name
+from .theme import THEME_LABELS, ToolTip, apply_theme, normalize_theme_name
 from .web_search_dialog import WebSearchDialog
 
 APP_TITLE = "X Receipt Base"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 _LABEL_TO_THEME = {label: name for name, label in THEME_LABELS.items()}
 
 
@@ -100,22 +100,23 @@ class XReceiptBaseApp(tk.Tk):
         self.paned.bind("<Configure>", self._on_paned_configure, add="+")
         self._sash_after_id: str | None = self.after(50, lambda: self._set_initial_sash(self.paned))
 
-        # Нижняя строка состояния и выбор темы
-        status_bar = ttk.Frame(self, padding=(10, 3, 10, 5))
-        status_bar.grid(row=1, column=0, sticky="ew")
+        # Нижняя строка состояния и выбор темы в стиле Just Photo Copier
+        ttk.Separator(self, orient="horizontal").grid(row=1, column=0, sticky="ew")
+        status_bar = ttk.Frame(self, style="StatusBar.TFrame", padding=(12, 5, 12, 5))
+        status_bar.grid(row=2, column=0, sticky="ew")
         status_bar.columnconfigure(0, weight=1)
 
         self.status_var = tk.StringVar(
-            value=f"v{APP_VERSION}  |  База: {self.storage.path}  |  Ctrl+N — новый, Ctrl+F — фильтр, Ctrl+S — сохранить"
+            value=f"{APP_TITLE} v{APP_VERSION}  ·  База: {self.storage.path}  ·  Ctrl+N — новый  ·  Ctrl+F — фильтр  ·  Ctrl+S — сохранить"
         )
-        ttk.Label(status_bar, textvariable=self.status_var, style="Muted.TLabel").grid(
+        ttk.Label(status_bar, textvariable=self.status_var, style="StatusMuted.TLabel").grid(
             row=0, column=0, sticky="w"
         )
 
-        theme_box = ttk.Frame(status_bar)
+        theme_box = ttk.Frame(status_bar, style="StatusBar.TFrame")
         theme_box.grid(row=0, column=1, sticky="e", padx=(12, 0))
 
-        ttk.Label(theme_box, text="Тема:", style="Muted.TLabel").pack(side="left", padx=(0, 6))
+        ttk.Label(theme_box, text="Тема:", style="StatusMuted.TLabel").pack(side="left", padx=(0, 6))
         self.theme_var = tk.StringVar(value=THEME_LABELS[self._theme_name])
         self.theme_combo = ttk.Combobox(
             theme_box,
@@ -126,6 +127,7 @@ class XReceiptBaseApp(tk.Tk):
         )
         self.theme_combo.pack(side="left")
         self.theme_combo.bind("<<ComboboxSelected>>", self._on_theme_selected)
+        ToolTip(self.theme_combo, "Светлая, тёмная или нейтрально-серая тема оформления")
 
     def _apply_window_icon(self) -> None:
         """Устанавливает иконку окна и панели задач (совпадает с .desktop файлом)."""
@@ -149,7 +151,7 @@ class XReceiptBaseApp(tk.Tk):
         self.set_theme(chosen)
 
     def set_theme(self, theme_name: str) -> None:
-        """Переключает тему оформления ('light' или 'dark') и сохраняет выбор."""
+        """Переключает тему оформления ('light', 'dark' или 'gray') и сохраняет выбор."""
         resolved = normalize_theme_name(theme_name)
         self._theme_name = resolved
         self.theme_var.set(THEME_LABELS[resolved])
@@ -219,8 +221,8 @@ class XReceiptBaseApp(tk.Tk):
             if total_w < 750:
                 return
             saved_sash = self._window_state.get("sash_pos")
-            target = saved_sash if isinstance(saved_sash, int) else 310
-            target = max(180, min(target, total_w - 240))
+            target = saved_sash if isinstance(saved_sash, int) else 325
+            target = max(210, min(target, total_w - 260))
             paned.sashpos(0, target)
             self._sash_applied = True
         except tk.TclError:

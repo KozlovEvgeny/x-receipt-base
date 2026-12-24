@@ -53,15 +53,15 @@ class RecipeStorage:
         tmp_path.replace(self.settings_path)
 
     def load_theme(self) -> str:
-        """Загружает сохранённую тему ('light' или 'dark') из settings.json."""
+        """Загружает сохранённую тему ('light', 'dark' или 'gray') из settings.json."""
         theme = self._read_settings().get("theme")
-        if theme in ("light", "dark"):
+        if theme in ("light", "dark", "gray"):
             return theme
         return "light"
 
     def save_theme(self, theme_name: str) -> None:
-        """Сохраняет выбранную тему ('light' или 'dark') в settings.json."""
-        theme = theme_name if theme_name in ("light", "dark") else "light"
+        """Сохраняет выбранную тему ('light', 'dark' или 'gray') в settings.json."""
+        theme = theme_name if theme_name in ("light", "dark", "gray") else "light"
         data = self._read_settings()
         data["theme"] = theme
         self._write_settings(data)

@@ -88,7 +88,7 @@ class WebSearchDialog(tk.Toplevel):
         self.rowconfigure(2, weight=1)
 
         # Строка поиска
-        top = ttk.Frame(self, padding=(14, 12, 14, 6))
+        top = ttk.Frame(self, padding=(16, 14, 16, 6))
         top.grid(row=0, column=0, sticky="ew")
         top.columnconfigure(1, weight=1)
 
@@ -107,15 +107,20 @@ class WebSearchDialog(tk.Toplevel):
         self.search_btn.grid(row=0, column=2, padx=(8, 0))
 
         # Статус поиска
-        status_frame = ttk.Frame(self, padding=(14, 0, 14, 6))
+        status_frame = ttk.Frame(self, padding=(16, 0, 16, 8))
         status_frame.grid(row=1, column=0, sticky="ew")
         ttk.Label(status_frame, textvariable=self.status_var, style="Muted.TLabel").pack(anchor="w")
 
         # Основная область: результаты слева + предпросмотр справа
         paned = ttk.PanedWindow(self, orient="horizontal")
-        paned.grid(row=2, column=0, sticky="nsew", padx=14, pady=(0, 10))
+        paned.grid(row=2, column=0, sticky="nsew", padx=16, pady=(0, 12))
 
-        left = ttk.Frame(paned, style="Card.TFrame")
+        left_border = ttk.Frame(paned, style="CardBorder.TFrame", padding=1)
+        left_border.columnconfigure(0, weight=1)
+        left_border.rowconfigure(0, weight=1)
+
+        left = ttk.Frame(left_border, style="Card.TFrame")
+        left.grid(row=0, column=0, sticky="nsew")
         left.columnconfigure(0, weight=1)
         left.rowconfigure(0, weight=1)
 
@@ -140,43 +145,61 @@ class WebSearchDialog(tk.Toplevel):
         self.results_tree.bind("<<TreeviewSelect>>", self._on_result_selected)
         self.results_tree.bind("<Double-1>", self._on_double_click)
 
-        right = ttk.Frame(paned, style="Card.TFrame", padding=(10, 10))
+        right_border = ttk.Frame(paned, style="CardBorder.TFrame", padding=1)
+        right_border.columnconfigure(0, weight=1)
+        right_border.rowconfigure(0, weight=1)
+
+        right = ttk.Frame(right_border, style="Card.TFrame", padding=(14, 12))
+        right.grid(row=0, column=0, sticky="nsew")
         right.columnconfigure(0, weight=1)
         right.rowconfigure(1, weight=1)
 
-        ttk.Label(right, text="Предпросмотр рецепта", style="SectionTitle.TLabel").grid(
-            row=0, column=0, sticky="w", pady=(0, 6)
+        ttk.Label(right, text="ПРЕДПРОСМОТР РЕЦЕПТА", style="Eyebrow.TLabel").grid(
+            row=0, column=0, sticky="w", pady=(0, 8)
         )
+
+        preview_wrap = tk.Frame(
+            right,
+            bg=PALETTE["surface_alt"],
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+            padx=2,
+            pady=2,
+        )
+        preview_wrap.grid(row=1, column=0, sticky="nsew")
+        preview_wrap.columnconfigure(0, weight=1)
+        preview_wrap.rowconfigure(0, weight=1)
 
         text_font = tkfont.nametofont("TkTextFont")
         self.preview_text = tk.Text(
-            right,
+            preview_wrap,
             wrap="word",
             font=text_font,
             bg=PALETTE["surface_alt"],
             fg=PALETTE["text"],
             selectbackground=PALETTE["select_bg"],
             selectforeground=PALETTE["select_fg"],
-            relief="solid",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=PALETTE["border"],
-            highlightcolor=PALETTE["border"],
-            padx=10,
-            pady=8,
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            padx=12,
+            pady=10,
+            spacing1=2,
+            spacing2=3,
+            spacing3=2,
         )
-        preview_scroll = ttk.Scrollbar(right, orient="vertical", command=self.preview_text.yview)
+        preview_scroll = ttk.Scrollbar(preview_wrap, orient="vertical", command=self.preview_text.yview)
         self.preview_text.configure(yscrollcommand=preview_scroll.set)
-        self.preview_text.grid(row=1, column=0, sticky="nsew")
-        preview_scroll.grid(row=1, column=1, sticky="ns")
+        self.preview_text.grid(row=0, column=0, sticky="nsew")
+        preview_scroll.grid(row=0, column=1, sticky="ns")
 
         self._set_preview_message("Выберите найденный рецепт слева, чтобы загрузить его параметры.")
 
-        paned.add(left, weight=3)
-        paned.add(right, weight=2)
+        paned.add(left_border, weight=3)
+        paned.add(right_border, weight=2)
 
         # Нижние кнопки действий
-        bottom = ttk.Frame(self, padding=(14, 0, 14, 12))
+        bottom = ttk.Frame(self, padding=(16, 0, 16, 14))
         bottom.grid(row=3, column=0, sticky="ew")
         bottom.columnconfigure(0, weight=1)
 
@@ -194,6 +217,7 @@ class WebSearchDialog(tk.Toplevel):
         self.edit_before_btn = ttk.Button(
             btn_box,
             text="Открыть в редакторе",
+            style="Subtle.TButton",
             command=self._open_in_editor,
         )
         self.edit_before_btn.pack(side="left", padx=(0, 6))
@@ -206,7 +230,7 @@ class WebSearchDialog(tk.Toplevel):
         )
         self.add_btn.pack(side="left", padx=(0, 6))
 
-        ttk.Button(btn_box, text="Закрыть", command=self.destroy).pack(side="left")
+        ttk.Button(btn_box, text="Закрыть", style="Subtle.TButton", command=self.destroy).pack(side="left")
 
         self._set_action_buttons_enabled(False)
 
