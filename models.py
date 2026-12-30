@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, asdict
+import re
 from typing import Any
 import uuid
 
@@ -97,6 +98,221 @@ EXPOSURE_COMP_PRESETS = (
     "-1/3 — +1/3",
 )
 
+# Признаки применения рецепта (версия базы 2)
+USAGE_LIGHTING_OPTIONS: dict[str, tuple[str, str]] = {
+    "all_light": ("Любое освещение", "Освещение: универсальный — подходит для дня, пасмурной погоды и вечера"),
+    "sunny": ("Яркий день", "Освещение: яркое солнце и ясная дневная погода"),
+    "golden_hour": ("Золотой час", "Освещение: золотой час, закат, рассвет и контровой свет"),
+    "overcast": ("Пасмурно / тень", "Освещение: пасмурная погода, мягкий рассеянный свет, туман или дождь"),
+    "night": ("Ночь / неон", "Освещение: сумерки, ночной город, неон и уличные огни"),
+    "indoor": ("Помещение", "Освещение: интерьер, кафе, искусственный и ламповый свет"),
+}
+
+USAGE_GENRE_OPTIONS: dict[str, tuple[str, str]] = {
+    "street": ("Улица", "Жанр: уличная, документальная и репортажная съёмка"),
+    "portrait": ("Портрет", "Жанр: портреты, люди и естественные оттенки кожи"),
+    "landscape": ("Пейзаж", "Жанр: природа, пейзажи, лес, горы и море"),
+    "architecture": ("Архитектура", "Жанр: архитектура, фасады и городская геометрия"),
+    "travel": ("Путешествия", "Жанр: путешествия, прогулки и повседневные истории"),
+}
+
+USAGE_MOOD_OPTIONS: dict[str, tuple[str, str]] = {
+    "bw": ("Ч/Б", "Палитра: чёрно-белый монохром"),
+    "warm": ("Тёплый", "Палитра: тёплые, золотистые и винтажные оттенки"),
+    "cool": ("Прохладный", "Палитра: прохладные, синие и бирюзовые оттенки"),
+    "neutral": ("Сбалансированный", "Палитра: естественная и сбалансированная цветопередача"),
+}
+
+USAGE_PACE_OPTIONS: dict[str, tuple[str, str]] = {
+    "fast": ("Быстрая съёмка", "Темп съёмки: мгновенное сохранение без задержек (Clarity = 0)"),
+    "slow": ("Неспешная съёмка", "Темп съёмки: небольшая пауза сохранения из-за Clarity ≠ 0"),
+}
+
+USAGE_SEASON_OPTIONS: dict[str, tuple[str, str]] = {
+    "": ("Всесезонный", ""),
+    "summer": ("Лето", "Сезон: лето, море, пляж и яркое солнце"),
+    "autumn": ("Осень", "Сезон: осень, тёплая листва и золотые пейзажи"),
+    "winter": ("Зима", "Сезон: зима, снег и новогодние праздники"),
+}
+
+_BW_SIMS = {"acros", "acros + ye", "acros + r", "acros + g", "monochrome", "sepia"}
+
+
+def normalize_usage_profile(
+    raw: Any,
+    *,
+    fallback: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Нормализует словарь признаков применения рецепта."""
+    base = fallback or {
+        "lighting": ["all_light"],
+        "genres": ["travel"],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": "",
+    }
+    if not isinstance(raw, dict):
+        return {
+            "lighting": list(base["lighting"]),
+            "genres": list(base["genres"]),
+            "mood": str(base["mood"]),
+            "pace": str(base["pace"]),
+            "season": str(base["season"]),
+        }
+
+    raw_lighting = raw.get("lighting")
+    if isinstance(raw_lighting, str):
+        raw_lighting = [raw_lighting]
+    lighting: list[str] = []
+    if isinstance(raw_lighting, list):
+        for item in raw_lighting:
+            code = str(item).strip()
+            if code in USAGE_LIGHTING_OPTIONS and code not in lighting:
+                lighting.append(code)
+    if "all_light" in lighting and len(lighting) > 1:
+        lighting = ["all_light"]
+    if not lighting:
+        lighting = list(base["lighting"])
+    lighting = lighting[:2]
+
+    raw_genres = raw.get("genres")
+    if isinstance(raw_genres, str):
+        raw_genres = [raw_genres]
+    genres: list[str] = []
+    if isinstance(raw_genres, list):
+        for item in raw_genres:
+            code = str(item).strip()
+            if code in USAGE_GENRE_OPTIONS and code not in genres:
+                genres.append(code)
+    if not genres:
+        genres = list(base["genres"])
+    genres = genres[:3]
+
+    mood = str(raw.get("mood") or "").strip()
+    if mood not in USAGE_MOOD_OPTIONS:
+        mood = str(base["mood"])
+
+    pace = str(raw.get("pace") or "").strip()
+    if pace not in USAGE_PACE_OPTIONS:
+        pace = str(base["pace"])
+
+    season = str(raw.get("season") if raw.get("season") is not None else base["season"]).strip()
+    if season not in USAGE_SEASON_OPTIONS:
+        season = ""
+
+    return {
+        "lighting": lighting,
+        "genres": genres,
+        "mood": mood,
+        "pace": pace,
+        "season": season,
+    }
+
+
+def infer_usage_profile(recipe: "Recipe") -> dict[str, Any]:
+    """Определяет признаки применения рецепта на основе текста рекомендаций и параметров."""
+    name_low = (recipe.name or "").casefold()
+    notes_low = (recipe.notes or "").casefold()
+    text = f"{name_low} {notes_low}"
+    sim_low = (recipe.film_simulation or "").strip().casefold()
+
+    # 1. Освещение
+    lighting: list[str] = []
+    if re.search(
+        r"\bлюбом\s+освещ|\bлюбых\s+услов|\bпри\s+любом\s+свет|\bпри\s+разном\s+освещ|\bуниверсальн\w*\s+(?:повседнев|рецепт|на\s+каждый)",
+        text,
+    ):
+        lighting.append("all_light")
+    else:
+        if re.search(r"\bноч\w*|\bсумерк\w*|\bнеон\w*|\bфонар\w*|\bвитрин\w*|\bвечерн\w*\s+(?:город|огн|улиц|освещ)", text):
+            lighting.append("night")
+        if re.search(r"\bзолот\w*\s+час|\bзакат\w*|\bрассвет\w*|\bпредзакат\w*|\bконтров\w*", text):
+            lighting.append("golden_hour")
+        if re.search(r"\bярк\w*\s+(?:солн|дн|свет)|\bсолнечн\w*|\bполдень\b|\bполуденн\w*|\bпляж\w*|\bпри\s+дневном|\bясн\w*\s+(?:дн|погод|солн)|\bдневн\w*\s+(?:солн|свет|прогул|погод|рецепт)", text):
+            lighting.append("sunny")
+        if re.search(r"\bпасмур\w*|\bдожд\w*|\bтуман\w*|\bоблачн\w*|\bрассеянн\w*\s+свет|\bмягк\w*\s+свет|\bв\s+тени\b", text):
+            lighting.append("overcast")
+        if re.search(r"\bпомещен\w*|\bинтерьер\w*|\bдомашн\w*|\bкафе\b|\bсвеч\w*|\bгирлянд\w*|\bламп\w*|\bискусственн\w*\s+свет", text):
+            lighting.append("indoor")
+
+    if not lighting:
+        wb_low = (recipe.white_balance or "").casefold()
+        if wb_low.startswith("auto"):
+            lighting = ["all_light"]
+        elif wb_low in ("incandescent", "fluorescent 1", "fluorescent 2", "fluorescent 3"):
+            lighting = ["night"]
+        elif wb_low == "shade":
+            lighting = ["overcast"]
+        else:
+            lighting = ["sunny"]
+    lighting = lighting[:2]
+
+    # 2. Жанры
+    genres: list[str] = []
+    if re.search(r"\bуличн\w*|\bстрит\w*|\bгородск\w*|\bпереулк\w*|\bурбан\w*|\bрепортаж\w*|\bдокументал\w*", text):
+        genres.append("street")
+    if re.search(r"\bпортрет\w*|\bлюд\w*|\bоттенк\w*\s+кож|\bтон\w*\s+кож|\bсемейн\w*", text):
+        genres.append("portrait")
+    if re.search(
+        r"\bпейзаж\w*|\bприрод\w*|\bлес(?:а|у|ов|н\w*)?\b|\bгор(?:а|ы|н\w*|ах)\b|\bмор(?:е|я|ск\w*)\b|\bпляж\w*|\bприбреж\w*|\bостров\w*|\bботаник\w*|\bцвет(?:ы|ов|ам|ах)\b|\bпарк\w*",
+        text,
+    ):
+        genres.append("landscape")
+    if re.search(r"\bархитектур\w*|\bфасад\w*|\bздан\w*|\bгеометр\w*", text):
+        genres.append("architecture")
+    if re.search(r"\bпутешеств\w*|\bтрэвел\w*|\bпрогулк\w*|\bотпуск\w*|\bповседневн\w*", text):
+        genres.append("travel")
+
+    if not genres:
+        genres = ["street", "travel"]
+    genres = genres[:3]
+
+    # 3. Цветовой характер
+    if sim_low in _BW_SIMS or re.search(r"\bчёрно-бел\w*|\bчерно-бел\w*", text):
+        mood = "bw"
+    else:
+        warm_score = 0
+        cool_score = 0
+        if re.search(r"\bтёпл\w*|\bтепл\w*|\bянтар\w*|\bзолот\w*|\bмедов\w*|\bрыж\w*|\bкремов\w*|\bосенн\w*|\bоранжев\w*", text):
+            warm_score += 2
+        if re.search(r"\bпрохлад\w*|\bхолод\w*|\bбирюз\w*|\bциан\w*|\bледян\w*|\bсине-зел\w*|\bизумруд\w*|\bголуб\w*\s+оттен", text):
+            cool_score += 2
+        if recipe.wb_shift_red - recipe.wb_shift_blue >= 4:
+            warm_score += 2
+        elif recipe.wb_shift_blue - recipe.wb_shift_red >= 3:
+            cool_score += 2
+        elif recipe.wb_shift_red > 0 and recipe.wb_shift_blue < 0:
+            warm_score += 1
+        elif recipe.wb_shift_red < 0 and recipe.wb_shift_blue >= 0:
+            cool_score += 1
+
+        if warm_score > cool_score and warm_score >= 2:
+            mood = "warm"
+        elif cool_score > warm_score and cool_score >= 2:
+            mood = "cool"
+        else:
+            mood = "neutral"
+
+    # 4. Темп съёмки (Clarity)
+    pace = "fast" if recipe.clarity == 0 else "slow"
+
+    # 5. Сезонность (только при явной привязке)
+    season = ""
+    if re.search(r"\bрождеств\w*|\bновогод\w*|\bзимн\w*|\bзима\b|\bснег\w*|\bchristmas\b|\bwinter\b", text):
+        season = "winter"
+    elif re.search(r"\bосенн\w*|\bосень\w*|\bautumn\b", text):
+        season = "autumn"
+    elif re.search(r"\bлетн\w*|\bлето\b|\bпляж\w*|\bтропич\w*|\bкурорт\w*|\bsummer\b", text):
+        season = "summer"
+
+    return {
+        "lighting": lighting,
+        "genres": genres,
+        "mood": mood,
+        "pace": pace,
+        "season": season,
+    }
+
 
 def format_signed_int(value: int) -> str:
     """Форматирует целое число со знаком (+ для положительных)."""
@@ -158,7 +374,32 @@ class Recipe:
     exposure_compensation: str = "0 — +2/3"
     author: str = ""
     notes: str = ""
+    usage: dict[str, Any] = field(default_factory=dict)
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
+
+    def __post_init__(self) -> None:
+        inferred = infer_usage_profile(self)
+        if not self.usage:
+            self.usage = inferred
+        else:
+            self.usage = normalize_usage_profile(self.usage, fallback=inferred)
+
+    def usage_icon_specs(self) -> list[tuple[str, str, str]]:
+        """Возвращает упорядоченный список (категория, код, текст подсказки) для значков."""
+        profile = normalize_usage_profile(self.usage, fallback=infer_usage_profile(self))
+        specs: list[tuple[str, str, str]] = []
+        for code in profile["lighting"]:
+            specs.append(("lighting", code, USAGE_LIGHTING_OPTIONS[code][1]))
+        for code in profile["genres"]:
+            specs.append(("genre", code, USAGE_GENRE_OPTIONS[code][1]))
+        mood_code = profile["mood"]
+        specs.append(("mood", mood_code, USAGE_MOOD_OPTIONS[mood_code][1]))
+        pace_code = profile["pace"]
+        specs.append(("pace", pace_code, USAGE_PACE_OPTIONS[pace_code][1]))
+        season_code = profile["season"]
+        if season_code:
+            specs.append(("season", season_code, USAGE_SEASON_OPTIONS[season_code][1]))
+        return specs
 
     def wb_display(self) -> str:
         """Возвращает человекочитаемую строку баланса белого и сдвига."""
@@ -211,4 +452,5 @@ class Recipe:
             exposure_compensation=str(data.get("exposure_compensation") or "0"),
             author=str(data.get("author") or "").strip(),
             notes=str(data.get("notes") or ""),
+            usage=data.get("usage") if isinstance(data.get("usage"), dict) else {},
         )

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "recipes": [
     {
       "name": "1981 Kodak",
@@ -23,7 +23,55 @@
       "exposure_compensation": "-1/3 — +1/3",
       "author": "@iris.fuji.moments",
       "notes": "Тёплый винтажный рецепт на базе Eterna, передающий атмосферу выцветших семейных снимков начала 1980-х годов.\n\nРекомендации по применению:\n• Сильно тёплый сдвиг (R:+7, B:-7), приглушённый цвет (-4) и глубокие тени (+4) создают эффект старой плёнки.\n• Хорошо смотрится на природе, в пасмурный день и при съёмке ретро-сюжетов.\n• Совместим с камерами X-Trans IV и X-Trans V.\n\nИсточник: @iris.fuji.moments (Fuji X Weekly)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "6b84c3e2-e2b8-4774-a0ea-84e8ff3ee816"
+    },
+    {
+      "name": "Analog Reverie",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Strong",
+      "white_balance": "Kelvin",
+      "wb_kelvin": "5900K",
+      "wb_shift_red": 3,
+      "wb_shift_blue": -3,
+      "highlights": -1.0,
+      "shadows": 1.5,
+      "color": 3,
+      "sharpness": -2,
+      "noise_reduction": -4,
+      "clarity": -3,
+      "iso": "Auto (500–6400)",
+      "exposure_compensation": "0",
+      "author": "@nikkiandfilm",
+      "notes": "Атмосферный кинематографичный рецепт от Никки (@nikkiandfilm) на базе Classic Negative с глубокими контрастными тенями и мягким свечением огней.\n\nРекомендации по применению:\n• Фиксированный тёплый баланс белого 5900K (R+3, B-3), Color +3, Color Chrome Strong и FX Blue Strong создают насыщенный контраст между тёплыми оранжево-красными акцентами и глубокими бирюзово-синими тенями.\n• Clarity -3, Highlights -1 и Sharpness -2 придают ярким источникам света (капли на стекле, витрины, фонари, боке) мечтательный плёночный ореол.\n• Минимальное ISO 500 (для работы DR400 на X-Trans V; на X-Trans IV базовое ISO для DR400 — 640); при отсутствии шага 0.5 для Shadow можно поставить +1 или +2.\n• Особенно эффектен в дождь, сумерках, при ночной уличной съёмке и в сценах с цветными отражениями.\n\nАвтор: Nikki (@nikkiandfilm)",
+      "usage": {
+        "lighting": [
+          "night",
+          "overcast"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "a1388ffa-3609-41fe-a112-2b216280f3f8"
     },
     {
       "name": "Andaman Glass",
@@ -47,6 +95,17 @@
       "exposure_compensation": "0",
       "author": "@cgst.reet_photography",
       "notes": "Чистый прибрежный рецепт из таиландской серии от @cgst.reet_photography (Андаманское море) на базе Astia.\n\nРекомендации по применению:\n• Лёгкий сдвиг в прохладу (R-1, B0), Color Chrome FX Blue Strong и мягкая тоновая кривая (-1.5 / -0.5) придают воде и небу «стеклянную» бирюзовую прозрачность.\n• Крупное выраженное зерно (Strong / Large) и мягкая резкость (Soft = -2) сглаживают цифровой контраст, сохраняя плёночную пластику.\n• Отлично подходит для морских прогулок, лодок, пляжных сцен и ясной дневной погоды.\n• Примечание: Dynamic Range, Clarity, ISO и экспокоррекция на карточке автора не указаны (установлены базовые значения).\n\nАвтор: @cgst.reet_photography",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "cool",
+        "pace": "fast",
+        "season": "summer"
+      },
       "id": "d542db25-1ba9-482e-9d09-95cd3342a494"
     },
     {
@@ -71,6 +130,17 @@
       "exposure_compensation": "0",
       "author": "Film.Recipes",
       "notes": "Глубокие тени, чёткая детализация и ощущение масштаба в духе пейзажной фотографии Энсела Адамса.\n\nРекомендации по применению:\n• Рецепт стремится передать выразительную ясность и глубину классических чёрно-белых пейзажей: симуляция Acros (при желании с жёлтым фильтром +Ye) подчёркивает драматичность неба и разделяет облака и горы.\n• Глубокие тени (+2), мягкое повышение резкости (+1) и чёткость Clarity +2 в сочетании с DR400 дают богатый тональный диапазон.\n• Отлично подходит для горных походов, природы и масштабных пейзажей.\n\nИсточник: https://film.recipes/2026/11/13/ansel-adams-film-recipe/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "b157f24f-be32-47cb-a3e4-213e3517380b"
     },
     {
@@ -95,7 +165,55 @@
       "exposure_compensation": "+1/3 — +2/3",
       "author": "X Receipt Base",
       "notes": "Нежный летний рецепт с деликатной передачей кожи и пастельными светлыми тонами.\n\nРекомендации по применению:\n• Отлично подходит для портретов на открытом воздухе, цветов и семейных прогулок.\n• Хорошо работает в контровом свете на закате.",
+      "usage": {
+        "lighting": [
+          "golden_hour"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "6dca59fd-8387-4668-8fe9-1579117931eb"
+    },
+    {
+      "name": "Aya Cinematic Green",
+      "film_simulation": "Nostalgic Neg.",
+      "sensor": "X-Trans V",
+      "dynamic_range": "DR100",
+      "grain_effect": "Off",
+      "color_chrome_effect": "Weak",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 0,
+      "wb_shift_blue": 0,
+      "highlights": -2.0,
+      "shadows": -1.0,
+      "color": 3,
+      "sharpness": 1,
+      "noise_reduction": -4,
+      "clarity": 2,
+      "iso": "100",
+      "exposure_compensation": "0",
+      "author": "@ayayaaanco",
+      "notes": "Свежий кинематографичный природный рецепт от японского фотографа @ayayaaanco на базе Nostalgic Negative, ориентированный на чистую изумрудно-зелёную листву и мягкий солнечный свет.\n\nРекомендации по применению:\n• Смягчённые света (Highlight -2) и тени (Shadow -1) в сочетании с DR100 и Color +3 сохраняют нежный полупрозрачный свет на листьях и насыщенную зелень.\n• Отключённое зерно (Grain Off), Sharpness +1, Clarity +2 и Smooth Skin Effect: Weak дают чистую, чёткую и воздушную картинку (подойдёт для ботаники, природы, летних прогулок и светлых портретов).\n• Параметры съёмки с карточки автора: Mode Manual (M), выдержка 1/320 сек, ISO 100, экспокоррекция ±0.\n• Примечание: баланс белого на карточке не указан (установлен Auto R0/B0; для более выраженного холодного кинематографичного зелёного оттенка на Nostalgic Neg. можно сдвинуть Red в минус, например R -3…-5).\n\nАвтор: @ayayaaanco",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": "summer"
+      },
+      "id": "3c98a8b0-3cf0-4cea-b085-97e6b8f60fc1"
     },
     {
       "name": "Barcelona",
@@ -119,6 +237,20 @@
       "exposure_compensation": "+1/3 — +2/3",
       "author": "@thefujinomad",
       "notes": "Тёплый средиземноморский рецепт от @thefujinomad (Тим, Мюнхен), снятый на Fujifilm X-H2 (слот C1) на базе Classic Chrome с мягким контрастом и пластичными тенями.\n\nРекомендации по применению:\n• Идеален для солнечных городских улиц, яркой архитектуры, кафе и летних путешествий.\n• Мягкие света (Highlights -1) и открытые тени (Shadows -2) в сочетании с DR400 отлично справляются с жёстким дневным солнцем.\n• Нулевая чёткость (Clarity 0) не замедляет серийную съёмку на камере.\n\nАвтор: @thefujinomad (thefujinomad.com)",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": "summer"
+      },
       "id": "17d74aba-38c4-4e42-a878-5f558fb3c8be"
     },
     {
@@ -143,6 +275,17 @@
       "exposure_compensation": "0 — +1",
       "author": "Daniel J. Schwarz",
       "notes": "Выразительный высококонтрастный чёрно-белый рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) из альпийской серии («Black and white, with bite»).\n\nРекомендации по применению:\n• В меню камеры необходимо дополнительно выставить тёплое монохромное тонирование: Monochromatic Color WC +2 (MG 0).\n• Сочетание Clarity +2, Sharpness +1 и крупного сильного зерна подчёркивает фактуру камня, горных хребтов и облаков.\n• Оптимизирован для камер с сенсором X-Trans V.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "e2cbac8a-b7a2-4c64-873a-8d41bcd9741d"
     },
     {
@@ -167,7 +310,56 @@
       "exposure_compensation": "+1 — +2",
       "author": "Fuji X Weekly",
       "notes": "Яркий солнечный рецепт, вдохновлённый эстетикой дубайского фотографа Preet (@preet): светлые кадры с пониженным контрастом, насыщенными цветами, тёплым желтоватым оттенком и без зерна.\n\nРекомендации по применению:\n• Отлично подходит для пляжных сцен, архитектуры, автомобилей и ярких летних дней.\n• Если цвета кажутся слишком интенсивными, уменьшите Color с +4 до +3.\n• При необходимости можно слегка варьировать сдвиг ББ (R:-5 или R:-4, B:-2 или B:-3) под конкретное освещение.\n• Совместим с X-Trans IV (X100V, X-Pro3, X-T4 и др.) и X-Trans V.\n\nИсточник: https://fujixweekly.com/2020/09/12/fujifilm-x100v-film-simulation-recipe-preet/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "landscape",
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "cafcc464-7d27-424b-af58-b6e4c96a46ab"
+    },
+    {
+      "name": "Buttermilk Chrome",
+      "film_simulation": "Classic Chrome",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 5,
+      "wb_shift_blue": -5,
+      "highlights": -2.0,
+      "shadows": 1.0,
+      "color": 4,
+      "sharpness": -1,
+      "noise_reduction": -4,
+      "clarity": 0,
+      "iso": "Auto (500–3200)",
+      "exposure_compensation": "0 — +2/3",
+      "author": "@beyondthepindrop",
+      "notes": "Тёплый документально-плёночный рецепт от Тома Митчелла (@beyondthepindrop) на базе Classic Chrome: мягкое золотистое тепло, спокойные синие оттенки, насыщенные тени и выразительное зерно старого отпечатка.\n\nРекомендации по применению:\n• Сильный тёплый сдвиг Auto (R+5, B-5) в паре с Color +4, Color Chrome Strong и FX Blue Weak даёт богатые красные и сливочно-золотые полутона при сдержанном небе.\n• Мягкие света (Highlights -2) и плотные тени (Shadows +1) с крупным зерном (Strong / Large) и NR -4 создают атмосферную текстуру винтажной печати.\n• Clarity 0 обеспечивает мгновенное сохранение кадров без задержки буфера; Smooth Skin Effect — Off.\n• Рекомендуемая экспокоррекция 0 — +2/3, ISO Auto 500–3200 (базовое ISO 500 для DR400 на X-Trans V / 640 на X-Trans IV).\n• Прекрасно подходит для уличной, трэвел-, природной и повседневной документальной съёмки.\n\nАвтор: Tom Mitchell (@beyondthepindrop)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "landscape",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
+      "id": "eb69ac66-ada9-4ee5-989a-e1ef9cb19ca0"
     },
     {
       "name": "Calm Sea",
@@ -191,6 +383,18 @@
       "exposure_compensation": "-1/3 — 0",
       "author": "Daniel J. Schwarz",
       "notes": "Спокойный и воздушный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Astia / Soft со светлыми переходами и мягкой прохладой.\n\nРекомендации по применению:\n• Отлично подходит для морских пейзажей, воды, неба и светлой повседневной съёмки.\n• Сочетание Shade (R:0, B:+1), Clarity -4 и Sharpness -2 создаёт нежную плёночную пластику без лишней резкости.\n• Совместим с камерами X-Trans V и X-Trans IV.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "landscape",
+          "travel"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "5020be04-24fb-41ac-99c9-933142507803"
     },
     {
@@ -215,7 +419,199 @@
       "exposure_compensation": "0 - +1",
       "author": "@fujifilm.guide",
       "notes": "Спокойный ретро-рецепт на базе Classic Negative с приглушёнными цветами, мягкими тенями и лёгкой дымкой (лучше всего подходит для спокойных дневных сцен).\n\nРекомендации по применению:\n• Лучше всего раскрывается в спокойный дневной свет, в пасмурную погоду, туман и золотой час.\n• Отрицательная чёткость (Clarity -3) и сдвиг ББ R:-5 / B:+5 придают снимкам характер старых фотоотпечатков.\n• Обычно выигрышно смотрится при небольшой положительной экспокоррекции (0 — +1).\n\nИсточник: fujipic.com (@fujifilm.guide)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "5cceb313-e8f8-49d2-a05d-30240de165ad"
+    },
+    {
+      "name": "Christmas Crimson",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans V",
+      "dynamic_range": "DR200",
+      "grain_effect": "Off",
+      "color_chrome_effect": "Off",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto (Ambience Priority)",
+      "wb_kelvin": "",
+      "wb_shift_red": 0,
+      "wb_shift_blue": 0,
+      "highlights": -1.0,
+      "shadows": 0.0,
+      "color": 3,
+      "sharpness": 3,
+      "noise_reduction": -2,
+      "clarity": 0,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@fujistyle_app",
+      "notes": "Праздничный зимне-рождественский рецепт из коллекции FujiStyle (@fujistyle_app / xinxin), настроенный на Fujifilm X-T50 на базе Classic Negative.\n\nРекомендации по применению:\n• Auto Ambience Priority (без сдвига R0/B0) бережно сохраняет тёплую атмосферу гирлянд, свечей и праздничного интерьерного освещения.\n• Высокая насыщенность Color +3 при отключённых Color Chrome и зерне подчёркивает глубокие красные (crimson) и хвойные оттенки, а Sharpness +3 делает детали игрушек и декора максимально чёткими.\n• Clarity 0 обеспечивает быструю съёмку без задержек при сохранении.\n• Отлично подходит для новогодних сцен, уютных домашних кадров, зимних ярмарок и предметной съёмки.\n\nИсточник: @fujistyle_app (xinxin)",
+      "usage": {
+        "lighting": [
+          "indoor"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": "winter"
+      },
+      "id": "ac722b94-7b9e-4bd4-a1e7-c5fc41a8b58f"
+    },
+    {
+      "name": "Christmas Vintage (Cool Tone)",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR Auto",
+      "grain_effect": "Strong / Small",
+      "color_chrome_effect": "Weak",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -6,
+      "highlights": -1.5,
+      "shadows": -0.5,
+      "color": -1,
+      "sharpness": -2,
+      "noise_reduction": -4,
+      "clarity": 0,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@kwg.st",
+      "notes": "Уютный винтажный зимне-рождественский рецепт от @kwg.st (в коллаборации с Fujifilm X Thailand) в более сдержанной прохладно-плёночной версии на базе Classic Negative.\n\nРекомендации по применению:\n• Приглушённая насыщенность (Color -1), мягкие света (-1.5) и тени (-0.5) при тёплом сдвиге Auto (R+2, B-6) дают спокойный ретро-рисунок с мягким свечением ламп и гирлянд.\n• Smooth Skin Effect: Weak — смягчает кожу в портретах и интерьерных кадрах.\n• Clarity: 0 для быстрой съёмки без паузы или -5 (по рекомендации автора) для выраженного мягкого диффузионного эффекта и винтажной дымки.\n• Хорошо подходит для домашних зимних сцен, праздничного декора, портретов и съёмки при тёплом свете ламп.\n\nАвтор: @kwg.st",
+      "usage": {
+        "lighting": [
+          "indoor",
+          "overcast"
+        ],
+        "genres": [
+          "portrait"
+        ],
+        "mood": "cool",
+        "pace": "fast",
+        "season": "winter"
+      },
+      "id": "e2e7ab6f-e763-421e-9eda-29f1054d4a8c"
+    },
+    {
+      "name": "Christmas Vintage (Warm Tone)",
+      "film_simulation": "Nostalgic Neg.",
+      "sensor": "X-Trans V",
+      "dynamic_range": "DR Auto",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 4,
+      "wb_shift_blue": -5,
+      "highlights": -1.5,
+      "shadows": -0.5,
+      "color": -2,
+      "sharpness": -3,
+      "noise_reduction": -4,
+      "clarity": 0,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@kwg.st",
+      "notes": "Тёплая винтажная версия рождественского рецепта от @kwg.st (в коллаборации с Fujifilm X Thailand) на базе Nostalgic Negative.\n\nРекомендации по применению:\n• Nostalgic Negative со сдвигом Auto (R+4, B-5), Color -2 и Color Chrome Strong создаёт мягкую янтарно-кремовую палитру в духе старых семейных фотоальбомов.\n• Смягчённая резкость (-3), крупное зерно (Strong / Large), Tone Curve H -1.5 / S -0.5 и Smooth Skin Effect: Weak придают кадрам нежную аналоговую пластику.\n• Clarity: 0 для съёмки без задержки или -5 (по рекомендации автора) для мечтательного свечения огней.\n• Идеален для уютных интерьерных сцен, портретов, рождественских огней и тёплого вечернего освещения.\n\nАвтор: @kwg.st",
+      "usage": {
+        "lighting": [
+          "night",
+          "indoor"
+        ],
+        "genres": [
+          "portrait"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": "winter"
+      },
+      "id": "01978f40-0226-471e-bf98-bdbdd8d6d16b"
+    },
+    {
+      "name": "Cinder Chrome",
+      "film_simulation": "Classic Chrome",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 4,
+      "wb_shift_blue": -5,
+      "highlights": -2.0,
+      "shadows": 1.0,
+      "color": 4,
+      "sharpness": -2,
+      "noise_reduction": -4,
+      "clarity": -3,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Универсальный городской рецепт от Даниэля Пестки (@dannys.frames, dannysframes.de) на базе Classic Chrome для атмосферного света, уличной фотографии и охоты за цветом.\n\nРекомендации по применению:\n• Classic Chrome с Color +4, Color Chrome Strong и тёплым сдвигом Auto (R+4, B-5) даёт глубокие, чистые, но сдержанные плёночные цвета с выразительными акцентами.\n• Мягкие света (-2), плотные тени (+1), пониженная резкость (-2) и Clarity -3 создают мягкое свечение светлых участков и выразительный контраст.\n• Если нужна съёмка без пауз на обработку Clarity, см. вариант Cinder Chrome (GFX) с Clarity 0 и Sharpness 0.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "overcast",
+          "indoor"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "02e73915-9e8a-42ad-8bd1-55023e4f2347"
+    },
+    {
+      "name": "Cinder Chrome (GFX)",
+      "film_simulation": "Classic Chrome",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 4,
+      "wb_shift_blue": -5,
+      "highlights": -2.0,
+      "shadows": 0.5,
+      "color": 4,
+      "sharpness": 0,
+      "noise_reduction": -4,
+      "clarity": 0,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Версия рецепта Cinder Chrome от Даниэля Пестки (@dannys.frames, dannysframes.de), адаптированная под камеры Fujifilm GFX («A Christmas Postcard») и отлично работающая на X-Trans IV / V без задержки Clarity.\n\nРекомендации по применению:\n• От базового Cinder Chrome отличается нейтральной резкостью (Sharpness 0), чуть более мягкими тенями (Shadows +0.5) и нулевым Clarity (0), благодаря чему кадры сохраняются мгновенно.\n• Тёплый сдвиг Auto (R+4, B-5), Color +4 и Color Chrome Strong красиво передают вечерние огни, праздничные декорации, витрины и городской свет.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "night"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": "winter"
+      },
+      "id": "d225299c-5e36-4aff-86cb-6c7f8aae9280"
     },
     {
       "name": "Cinematic",
@@ -239,6 +635,18 @@
       "exposure_compensation": "0",
       "author": "@solovieva.nasty",
       "notes": "Тёплый кинематографичный рецепт из подборки @solovieva.nasty на базе Classic Negative с температурой 6420K и крупным зерном.\n\nРекомендации по применению:\n• Особенно красив на закате, на пляже, у воды и в контровом солнечном свете.\n• Highlights -2 и Clarity -3 создают мягкое золотистое свечение вокруг солнца.\n\nАвтор: @solovieva.nasty",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "e8826532-4669-4632-9d8e-75b4c7c8a6d7"
     },
     {
@@ -263,6 +671,18 @@
       "exposure_compensation": "-1/3 — +2/3",
       "author": "Fuji X Weekly",
       "notes": "Первая версия рецепта в стиле кинематографической цветной негативной плёнки CineStill 400D (Dynamic) — с повышенным контрастом и лёгким зеленовато-жёлтым уклоном.\n\nРекомендации по применению:\n• Особенно хорошо работает в яркую солнечную погоду, но также уверенно проявляет себя в пасмурные дни.\n• Универсален для разных жанров, особенно удачно подходит для пейзажей.\n• Совместим с X-Trans IV (X-Pro3, X100V, X-T4, X-S10, X-E4, X-T30 II) и всеми камерами X-Trans V.\n\nИсточник: https://fujixweekly.com/2023/01/17/cinestill-400d-v1-a-fujifilm-x-trans-iv-v-film-simulation-recipe/",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "464f5f4c-2cf9-4206-82f8-0e23e5bf95f9"
     },
     {
@@ -287,6 +707,18 @@
       "exposure_compensation": "-1/3 — +1/3",
       "author": "Fuji X Weekly",
       "notes": "Ночной кинорецепт с холодными тенями и мягким свечением источников света.\n\nРекомендации по применению:\n• Создан для вечернего и ночного города, неона, витрин и уличных фонарей.\n• При использовании светофильтра Black Pro-Mist 1/4 или 1/8 эффект максимально близок к плёнке.\n• При дневной съёмке даёт выраженный холодный сине-зелёный оттенок.",
+      "usage": {
+        "lighting": [
+          "night",
+          "indoor"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "d0aca439-6e03-4fbc-9554-7377193b9703"
     },
     {
@@ -311,6 +743,18 @@
       "exposure_compensation": "0",
       "author": "@iamkuroe.photography",
       "notes": "Контрастный чёрно-белый архитектурно-городской рецепт от @iamkuroe.photography на базе Acros с жёлтым фильтром (+Ye).\n\nРекомендации по применению:\n• Жёлтый фильтр (+Ye) слегка затемняет небо и выделяет облака и фактуру каменных фасадов.\n• Сочетание Clarity +3, Sharpness +1, глубоких теней (+2) и мелкого сильного зерна даёт выразительный «архивный» рисунок.\n• Отлично подходит для городской архитектуры, уличной съёмки и пасмурной погоды.\n\nАвтор: @iamkuroe.photography",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "architecture"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "8acec1f2-8a80-43d5-879a-70079d38204c"
     },
     {
@@ -335,6 +779,18 @@
       "exposure_compensation": "+1/3",
       "author": "Daniel J. Schwarz",
       "notes": "Осенний плёночный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Classic Negative для пейзажей и природы.\n\nРекомендации по применению:\n• Подчёркивает тёплую осеннюю листву, лиственницы, сухую траву и горные склоны при ясном или золотом свете.\n• Мягкие света (Highlights -1.5), крупное зерно и Clarity -3 дают естественный аналоговый объём без пересыщения (Color 0).\n• Оптимизирован для камер с сенсором X-Trans V.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "golden_hour"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "autumn"
+      },
       "id": "3da07891-98d9-42c3-9022-0737bd8a97e7"
     },
     {
@@ -359,6 +815,20 @@
       "exposure_compensation": "0 — +1",
       "author": "@iris.fuji.moments",
       "notes": "Сдержанный и сбалансированный городской рецепт на базе Classic Negative с тёплой цветовой температурой 6500K.\n\nРекомендации по применению:\n• Отлично подходит для повседневной городской архитектуры, автомобилей и солнечной уличной съёмки.\n• Нулевая чёткость (Clarity 0) не замедляет камеру, а мягкие света/тени (-1 / -0.5) сохраняют чистую фактуру.\n\nИсточник: @iris.fuji.moments",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "96dac6f5-c1b4-4c90-967a-8b33f724d97a"
     },
     {
@@ -383,6 +853,20 @@
       "exposure_compensation": "0 — +1",
       "author": "Osan Bilgi",
       "notes": "Культовый летний рецепт от Осана Бильги (@osanbilgi) на базе Classic Negative с сочными, но мягко контролируемыми в светах цветами и лёгкой кинематографичной дымкой.\n\nРекомендации по применению:\n• Создан для ярких солнечных дней, уличной съёмки, путешествий и насыщенной городской архитектуры.\n• Highlights -2 удерживает пересветы и смягчает красные тона, а Clarity -4 даёт эффект мягкого свечения.\n• Для быстрой серийной съёмки Clarity можно поставить на 0.\n\nАвтор: Osan Bilgi (@osanbilgi) · Пост: @iris.fuji.moments",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "indoor"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "fadb2b96-4bef-4bad-a005-5f62e59e571c"
     },
     {
@@ -407,6 +891,19 @@
       "exposure_compensation": "0",
       "author": "@solovieva.nasty",
       "notes": "Атмосферный повседневный рецепт из подборки @solovieva.nasty на базе Classic Negative с мягкими полутонами, богатым цветом (+4) и лёгкой дымкой.\n\nРекомендации по применению:\n• Хорош для пасмурных пейзажей, побережья, городских мостов и съёмки в переменный свет.\n• Совместим с камерами X-Trans IV и X-Trans V.\n\nАвтор: @solovieva.nasty",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "landscape",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "031ce30e-955c-447a-a537-d231c99e2c68"
     },
     {
@@ -431,6 +928,17 @@
       "exposure_compensation": "-2/3 — +1/3",
       "author": "Daniel J. Schwarz",
       "notes": "Тёплый осенний и атмосферный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Classic Negative с мягкими тенями, богатыми рыже-охристыми тонами и лёгкой дымкой.\n\nРекомендации по применению:\n• Хорошо работает на осенней листве, сухой траве, деревянных фактурах и закатных городских сценах.\n• Сглаженные света и тени (-2 / -2) с DR400 и Clarity -4 не допускают провалов в тенях при сильном тёплом сдвиге (R:+4, B:-5).\n• Совместим с камерами X-Trans V и поздними X-Trans IV.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "golden_hour"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "autumn"
+      },
       "id": "54f7ae50-5297-45a9-888b-210236cd505e"
     },
     {
@@ -455,6 +963,17 @@
       "exposure_compensation": "0",
       "author": "@clockwise_yvr",
       "notes": "Фирменный повседневный рецепт от @clockwise_yvr (Fujifilm X100VI / X-Trans V) на базе Classic Negative с мягкими тенями (-1.5) и выразительным цветом (+4).\n\nРекомендации по применению:\n• Универсален для улицы, путешествий и повседневных сцен с естественной мягкостью (Sharpness -2, Clarity 0).\n• Совместим также с современными камерами X-Trans IV.\n\nАвтор: @clockwise_yvr",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "0da5f16f-4cb9-45e2-93dc-433ee6046d01"
     },
     {
@@ -479,6 +998,18 @@
       "exposure_compensation": "-1/3 — +1/3",
       "author": "Daniel J. Schwarz",
       "notes": "Прохладный, ностальгический рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Nostalgic Negative («Nostalgia, cooled off»).\n\nРекомендации по применению:\n• Снижает привычную янтарную теплоту Nostalgic Neg. за счёт сдвига ББ R:-1, B:-3, создавая сдержанную атмосферную картинку.\n• Высокий контраст (Highlights +1.5, Shadows +3) в сочетании с Clarity -3 отлично подходит для гор, озёр и прохладного утреннего света.\n• Предназначен для камер с сенсором X-Trans V.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "cbf6326a-7e7b-450d-89c2-d663ce1abf74"
     },
     {
@@ -503,6 +1034,17 @@
       "exposure_compensation": "0",
       "author": "@solovieva.nasty",
       "notes": "Выразительный тёплый рецепт из подборки @solovieva.nasty на базе Classic Negative с Auto (Ambience Priority) и сдвигом R:+5, B:-5.\n\nРекомендации по применению:\n• Отлично передаёт городские улицы, витрины, тёплые красные и терракотовые акценты.\n• Clarity -4 и крупное зерно придают кадрам мягкую плёночную сказочность.\n\nАвтор: @solovieva.nasty",
+      "usage": {
+        "lighting": [
+          "night"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "e7c6970c-fd2f-4d4e-ba11-565d9b893e99"
     },
     {
@@ -527,6 +1069,18 @@
       "exposure_compensation": "0 — +1/3",
       "author": "Daniel J. Schwarz",
       "notes": "Яркий, но мягкий пейзажный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Velvia с тёплой цветовой подачей и акварельной мягкостью.\n\nРекомендации по применению:\n• Использует смягчённую тоновую кривую (Highlights -1, Shadows -1.5), пониженную резкость (-3) и Clarity -4, чтобы насыщенные цвета Velvia (+4) не выглядели жёсткими.\n• Тёплый сдвиг ББ (R:+6, B:-5) отлично раскрывается в золотой час и на солнечной природе.\n• Совместим с камерами X-Trans V и поздними X-Trans IV.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "342002e4-edc7-4138-8631-efd36cbf8231"
     },
     {
@@ -551,6 +1105,17 @@
       "exposure_compensation": "0",
       "author": "@clockwise_yvr",
       "notes": "Прохладноватый уличный рецепт от @clockwise_yvr (снят на Fujifilm X100VI / X-Trans V) на базе Classic Negative с балансом белого Shade и сдвигом в сине-зелёный (R:-3, B:+3).\n\nРекомендации по применению:\n• Отлично работает на светлых городских улицах, белых стенах и в солнечный день, уравновешивая теплоту Shade.\n• Нулевая чёткость (Clarity 0) обеспечивает мгновенную запись кадров.\n\nАвтор: @clockwise_yvr",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "cool",
+        "pace": "fast",
+        "season": "summer"
+      },
       "id": "c277f1d7-fa1c-45a1-a607-1375b51c980e"
     },
     {
@@ -575,6 +1140,18 @@
       "exposure_compensation": "+1/3 — +1",
       "author": "Nathalie Boucry",
       "notes": "Лёгкий и универсальный рецепт на базе новой симуляции REALA ACE, созданный Натали Букри для Fujifilm X100VI.\n\nРекомендации по применению:\n• Даёт мягкую, но достоверную цветопередачу с живым тональным контрастом без сильного отхода от штатного профиля REALA ACE.\n• Хорошо справляется с ярким солнцем и подходит практически для любых сюжетов и условий освещения.\n• Предназначен для камер с сенсором X-Trans V, поддерживающих симуляцию REALA ACE.\n\nИсточник: https://fujixweekly.com/2024/06/20/easy-reala-ace-fujifilm-x100vi-x-trans-v-film-simulation-recipe/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "e892bb6a-1011-4b13-99fd-4c23b6d6f7d9"
     },
     {
@@ -599,7 +1176,92 @@
       "exposure_compensation": "-2/3 — -1 1/3",
       "author": "Fuji X Weekly",
       "notes": "Драматичный рецепт с низкой насыщенностью и высоким контрастом, имитирующий лабораторную технику «пропуска отбеливания» (bleach bypass) — эффект наложения чёрно-белого изображения на цветное.\n\nРекомендации по применению:\n• Подходит для выразительных, почти монохромных сцен в городе, на природе и в пасмурную погоду.\n• Для камер пятого поколения (X-T5, X-H2, X-H2S, X-S20, X100VI) рекомендуется поставить Color Chrome FX Blue на Weak вместо Strong, так как X-Trans V передаёт синий цвет глубже.\n\nИсточник: https://fujixweekly.com/2023/09/27/eterna-bleach-bypass-fujifilm-x-e4-x-trans-iv-film-simulation-recipe/",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "landscape"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "c2f721b8-1ef7-4968-8292-916817e839e8"
+    },
+    {
+      "name": "FADE76",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR Auto",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Weak",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Kelvin",
+      "wb_kelvin": "6100K",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -3,
+      "highlights": -2.0,
+      "shadows": -1.0,
+      "color": 2,
+      "sharpness": -2,
+      "noise_reduction": -4,
+      "clarity": -3,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Ретро-рецепт в эстетике цветной плёнки 1970-х от Даниэля Пестки (@dannys.frames, dannysframes.de) на базе Classic Negative.\n\nРекомендации по применению:\n• Пониженный контраст (Highlights -2, Shadows -1), умеренный Color +2, Clarity -3 и крупное сильное зерно (Strong / Large) воссоздают характерный «выцветший» вид винтажных отпечатков 1976 года.\n• Фиксированный тёплый ББ 6100K (R+2, B-3) при DR Auto обеспечивает предсказуемую тёплую цветопередачу на солнце и в мягкой тени.\n• Отлично подходит для повседневных репортажей, путешествий, уличных сцен и ностальгических портретов.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "8306221c-e1ee-4eae-a5db-61ae497b60e3"
+    },
+    {
+      "name": "Film35",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Off",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 4,
+      "wb_shift_blue": -4,
+      "highlights": 1.0,
+      "shadows": 0.0,
+      "color": 3,
+      "sharpness": -4,
+      "noise_reduction": -4,
+      "clarity": 0,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@bradleyinframes",
+      "notes": "Универсальный «35-миллиметровый» уличный рецепт от Брэдли Джеймса (@bradleyinframes) на базе Classic Negative.\n\nРекомендации по применению:\n• Clarity 0 обеспечивает мгновенное сохранение снимков без задержки буфера — удобно для динамичной уличной и трэвел-съёмки.\n• Минимальная резкость (Sharpness -4), NR -4 и крупное сильное зерно (Strong / Large) воспроизводят мягкую текстуру классической 35-мм цветной плёнки.\n• Color +3 (при отключённом Color Chrome) и тёплый сдвиг Auto (R+4, B-4) делают красные и городские цветовые акценты яркими и живыми даже в пасмурную погоду.\n\nАвтор: @bradleyinframes",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
+      "id": "f1400933-8944-406d-ab86-067a1eab6cc9"
     },
     {
       "name": "Firenze",
@@ -623,6 +1285,19 @@
       "exposure_compensation": "0 — +1",
       "author": "@iris.fuji.moments",
       "notes": "Насыщенный и контрастный рецепт на базе Classic Negative с тёплым оттенком, крупным зерном и без потери скорости съёмки (Clarity 0).\n\nРекомендации по применению:\n• Хорош для природы, цветов, животных, портретов и городских прогулок.\n• При съёмке с DR100 особенно аккуратно держит света за счёт Highlights -2 и даёт сочную зелень и красные оттенки.\n\nИсточник: @iris.fuji.moments",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "ad150ff3-d481-4020-9d90-00215dc0c95c"
     },
     {
@@ -647,7 +1322,53 @@
       "exposure_compensation": "+1 — +1 2/3 (до +2 2/3)",
       "author": "Fuji X Weekly",
       "notes": "Рецепт на базе Classic Negative, вдохновлённый легендарной портретной негативной плёнкой Fujicolor Pro 400H, известной своими нежными пастельными оттенками при переэкспозиции.\n\nРекомендации по применению:\n• При обычной экспозиции (0 — +1) даёт характер, близкий к Pro 400H с небольшой переэкспозицией (1–2 стопа).\n• Для получения максимально воздушного пастельного эффекта можно смело поднимать экспокоррекцию до +1 2/3 — +2 2/3.\n• Отлично подходит для портретов, светлых сцен и солнечных дней.\n\nИсточник: https://fujixweekly.com/2021/05/16/fujifilm-x100v-x-trans-iv-film-simulation-recipe-fujicolor-pro-400h/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "portrait"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "c450e4a3-8ea1-48c0-802c-da126e66b080"
+    },
+    {
+      "name": "Fujicolor Super HG v2",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Large",
+      "color_chrome_effect": "Weak",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Auto (White Priority)",
+      "wb_kelvin": "",
+      "wb_shift_red": -3,
+      "wb_shift_blue": -1,
+      "highlights": -1.0,
+      "shadows": 1.0,
+      "color": 2,
+      "sharpness": 0,
+      "noise_reduction": -4,
+      "clarity": 2,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "+2/3 — +1",
+      "author": "Fuji X Weekly",
+      "notes": "Один из самых популярных универсальных рецептов Fuji X Weekly (Томас Шваб и Ричи Рёш) на базе Classic Negative, воссоздающий цветную негативную плёнку Fujicolor Super HG 100/200 конца 1980-х — 1990-х годов.\n\nРекомендации по применению:\n• Благодаря балансу белого Auto White Priority (R-3, B-1) отлично работает как «повседневный» рецепт при любом освещении — от яркого дня и пасмурной погоды до вечернего искусственного света.\n• Сочетание Clarity +2, мягких светов (-1), плотных теней (+1) и лёгкого крупного зерна даёт чистый винтажный контраст с естественными зелёными и кораллово-тёплыми оттенками.\n• Версия оптимизирована для X-Trans V (Color Chrome FX Blue: Weak); на X-Trans IV для схожей глубины синего можно повысить Color Chrome FX Blue до Strong.\n• Рекомендуемая экспокоррекция: +2/3 до +1 EV.\n\nИсточник: Fuji X Weekly (fujixweekly.com)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "63bcd9d0-f4a9-4a93-a320-c14a1b95df37"
     },
     {
       "name": "Fujicolor Superia 400",
@@ -671,7 +1392,91 @@
       "exposure_compensation": "+1/3",
       "author": "Film.Recipes",
       "notes": "Сбалансированное воссоздание классического вида отпечатков с 35-мм плёнки Fujicolor Superia 400.\n\nРекомендации по применению:\n• Настроено более тонко и естественно, чем многие стилизованные варианты, без чрезмерной карикатурности.\n• Универсальный вариант на базе Classic Negative, подходящий для широкого круга повседневных и уличных условий.\n\nИсточник: https://film.recipes/2024/12/06/fujicolor-superia-400-film-recipe/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "1e64e7be-c2eb-443d-ac50-daef3b85ad7a"
+    },
+    {
+      "name": "Gentle Light Negative",
+      "film_simulation": "Nostalgic Neg.",
+      "sensor": "X-Trans V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Daylight",
+      "wb_kelvin": "",
+      "wb_shift_red": 5,
+      "wb_shift_blue": -6,
+      "highlights": -2.0,
+      "shadows": -0.5,
+      "color": 2,
+      "sharpness": -1,
+      "noise_reduction": -4,
+      "clarity": -4,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Деликатный кинематографичный рецепт от Даниэля Пестки (@dannys.frames, dannysframes.de) на базе Nostalgic Negative с мягким контрастом и тёплыми плавными тональными переходами.\n\nРекомендации по применению:\n• Построен на Nostalgic Negative (камеры с сенсором X-Trans V) с дневным ББ Daylight (R+5, B-6), придающим свету мягкую янтарную теплоту.\n• Сглаженная тоновая кривая (Highlights -2, Shadows -0.5) и Clarity -4 идеально подходят для спокойных повседневных историй, прогулок, мягкого утреннего и вечернего света, а также естественных портретов.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "d7b31536-36a8-4a40-9150-fb063e3f80a1"
+    },
+    {
+      "name": "Honey Haze",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR200",
+      "grain_effect": "Strong / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Strong",
+      "white_balance": "Kelvin",
+      "wb_kelvin": "6800K",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -1,
+      "highlights": -1.0,
+      "shadows": -1.5,
+      "color": 3,
+      "sharpness": -3,
+      "noise_reduction": -1,
+      "clarity": -1,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0 — +2/3",
+      "author": "@lotuscaptures",
+      "notes": "Солнечный медово-тёплый рецепт от @lotuscaptures на базе Classic Negative с мягкой плёночной дымкой.\n\nРекомендации по применению:\n• Тёплая цветовая температура 6800K (R+2, B-1), Color +3 и Color Chrome Strong придают природным сценам, траве и тёплым оттенкам мягкий медовый тон, а FX Blue Strong сохраняет глубину неба.\n• Пониженная резкость (Sharpness -3), мягкие тени (Shadows -1.5) и мелкое зерно (Strong / Small) убирают цифровую жёсткость.\n• На камерах без шага 0.5 для Shadows можно выставить -1 или -2.\n• Прекрасно подходит для прогулок на природе, сельских пейзажей, животных и солнечных портретов.\n\nАвтор: @lotuscaptures",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "23ad0d63-ced3-4a47-a7a5-ee1f1a9d250c"
     },
     {
       "name": "Ilford HP5 Plus 400",
@@ -695,6 +1500,18 @@
       "exposure_compensation": "0 — +1/3",
       "author": "Fuji X Weekly",
       "notes": "Мягкий пластичный монохром с хорошей проработкой полутонов и глубокими тенями.\n\nРекомендации по применению:\n• Универсальный ч/б выбор для документальной съёмки, портретов и пасмурных дней.\n• Отрицательные света удерживают детали на светлых участках без жёстких пересветов.",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "portrait"
+        ],
+        "mood": "bw",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "e1ecc51e-b4d0-480f-9379-078c463f2d81"
     },
     {
@@ -718,7 +1535,21 @@
       "iso": "Auto (до 6400)",
       "exposure_compensation": "0 — +2/3",
       "author": "Fuji X Weekly",
-      "notes": "Универсальный дневной рецепт с тёплыми оттенками и глубоким контрастом, вдохновлённый классической слайд-плёнкой Kodachrome 64.\n\nРекомендации по применению:\n• Лучше всего раскрывается при ярком дневном солнце и в золотой час.\n• Для ускорения серийной съёмки Clarity можно поставить на 0.\n• Отлично подходит для уличной фотографии, архитектуры и путешествий.",
+      "notes": "Универсальный дневной рецепт с тёплыми оттенками и глубоким контрастом, вдохновлённый классической слайд-плёнкой Kodachrome 64.\n\nРекомендации по применению:\n• Лучше всего раскрывается при ярком дневном солнце и в золотой час.\n• Для ускорения серийной съёмки Clarity можно поставить на 0.\n• Отлично подходит для уличной фотографии, архитектуры и путешествий.\n• В распространённой вариации для X-Trans IV также используют Shadow 0 и Color Chrome FX Blue: Weak.",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "56bdf5dc-f748-4908-8f2b-66dd7e0aa16b"
     },
     {
@@ -743,6 +1574,17 @@
       "exposure_compensation": "0 — +2/3",
       "author": "Fuji X Weekly",
       "notes": "Рецепт на базе Classic Chrome, стремящийся к точной цветовой палитре насыщенной плёнки Kodak Ektar 100.\n\nРекомендации по применению:\n• Использование Classic Chrome даёт более правильные оттенки по сравнению с Astia, хотя насыщенность получается чуть сдержаннее.\n• Даже небольшое изменение экспозиции на 1/3 стопа в плюс или минус заметно меняет характер кадра — экспериментируйте с экспокоррекцией.\n• Хорошо работает при ярком дневном освещении на природе и в поездках.\n\nИсточник: https://fujixweekly.com/2020/08/10/fujifilm-x100v-film-simulation-recipe-kodak-ektar-100/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "3a50502a-3f4b-4d39-853e-d2927acaf256"
     },
     {
@@ -767,6 +1609,18 @@
       "exposure_compensation": "+2/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Обновлённая версия популярного рецепта Kodak Gold 200, адаптированная для современных сенсоров X-Trans V и IV.\n\nРекомендации по применению:\n• Лучше всего работает при ярком солнечном дневном свете.\n• Для камер X-Trans V (X-T5, X-H2, X-H2S, X-S20, X100VI) FX Blue стоит ставить на Off (как в рецепте); для X-Trans IV (X-T4, X-S10, X-E4, X-T30 II) рекомендуется переключить Color Chrome FX Blue на Weak.\n• Для X100V и X-Pro3 можно выставить Highlights -2, Shadows +1 и немного увеличить экспозицию (+1/3).\n\nИсточник: https://fujixweekly.com/2023/10/24/kodak-gold-200-fujifilm-x-t5-x-trans-v-film-simulation-recipe/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "9df9b8ef-e524-4412-8bed-47329a3c0e0f"
     },
     {
@@ -791,6 +1645,18 @@
       "exposure_compensation": "0",
       "author": "@solovieva.nasty",
       "notes": "Закатный вариант Kodak Portra из подборки @solovieva.nasty на базе Classic Negative с очень мягким контрастом (Highlights -2, Shadows -2) и тёплым сдвигом ББ R:+4, B:-5.\n\nРекомендации по применению:\n• Создан для золотого часа, закатного побережья, контрового света и атмосферных путешествий.\n• Clarity -4 и крупное зерно придают тёплое аналоговое свечение.\n\nАвтор: @solovieva.nasty",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "indoor"
+        ],
+        "genres": [
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "120abb2a-cf58-4e51-ab92-73eb57849f8a"
     },
     {
@@ -814,7 +1680,20 @@
       "iso": "Auto (до 6400)",
       "exposure_compensation": "+1/3 — +1",
       "author": "Fuji X Weekly",
-      "notes": "Альтернативный вариант эстетики Kodak Portra 400, созданный по результатам изучения реальных плёночных снимков.\n\nРекомендации по применению:\n• Даёт мягкие тени, естественные тона кожи и тёплый плёночный баланс (5200K).\n• Из-за отрицательного значения Clarity (-2) камера сохраняет кадры немного дольше; если нужна скорость серии, можно поставить Clarity 0.\n• Подходит для портретов, повседневной и трэвел-съёмки.\n\nИсточник: https://fujixweekly.com/2020/12/30/fujifilm-x100v-film-simulation-recipe-kodak-portra-400-v2/",
+      "notes": "Альтернативный вариант эстетики Kodak Portra 400, созданный по результатам изучения реальных плёночных снимков.\n\nРекомендации по применению:\n• Даёт мягкие тени, естественные тона кожи и тёплый плёночный баланс (5200K).\n• Из-за отрицательного значения Clarity (-2) камера сохраняет кадры немного дольше; если нужна скорость серии, можно поставить Clarity 0.\n• Для камер с сенсором X-Trans V автор рекомендует отключить Color Chrome FX Blue (Off), чтобы синие оттенки не становились слишком тёмными.\n• Лучше всего раскрывается при дневном свете, в золотой час и на улице; подходит для портретов, повседневной и трэвел-съёмки.\n\nИсточник: https://fujixweekly.com/2020/12/30/fujifilm-x100v-film-simulation-recipe-kodak-portra-400-v2/",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "eef18929-6f99-416f-8cca-993cda4334e9"
     },
     {
@@ -839,6 +1718,19 @@
       "exposure_compensation": "+1/3 — +1 1/3",
       "author": "@iris.fuji.moments",
       "notes": "Тёплый и пластичный рецепт Kodak Portra 800 на базе Classic Chrome (вариант с отключённым FX Blue).\n\nРекомендации по применению:\n• Хорошо работает при дневном свете, в золотой час и при съёмке архитектуры и портретов.\n• Температура 6600K и мягкие света (-2) сохраняют тёплый плёночный характер без жёстких контрастов.\n• Рекомендуется лёгкая положительная экспокоррекция (+1/3 — +1 1/3).\n\nИсточник: @iris.fuji.moments (fujipic.app)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "portrait",
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "a5b2d8be-faaa-44e2-b013-fa5757b21e2b"
     },
     {
@@ -863,6 +1755,20 @@
       "exposure_compensation": "+1/3 — +1 1/3",
       "author": "Fuji X Weekly",
       "notes": "Третья версия рецепта Kodak Portra 800, вдохновлённая плёночными работами Питера Маккиннона.\n\nРекомендации по применению:\n• Богатые средние тона, мягкие света (Highlights -2) и тёплая цветовая температура 6600K.\n• Отлично подходит для повседневных портретов, уличных сцен, золотого часа и съёмки в помещении с естественным светом.\n• Совместим как с камерами X-Trans IV, так и с X-Trans V.\n\nИсточник: https://fujixweekly.com/2024/02/14/kodak-portra-800-v3-fujifilm-x-t5-x-trans-v-x-e4-x-trans-iv-film-simulation-recipe/",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "3e9ae54a-201d-40b6-b84a-e3410d9e7655"
     },
     {
@@ -887,6 +1793,18 @@
       "exposure_compensation": "+1/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Классический чёрно-белый рецепт в стиле мелкозернистой негативной плёнки Kodak T-Max 400, созданный на основе доработок рецепта Tri-X 400.\n\nРекомендации по применению:\n• Глубокие контрастные тени (Shadows +3) и высокая чёткость (Clarity +4) создают выразительный монохромный рисунок.\n• В настройках Monochrome Color можно добавить лёгкое тёплое тонирование (WC +1 / MG 0 или тёплая сепия) для имитации архивной печати.\n• Если на камере нет Clarity, используйте Highlights +1 и Shadows +4.\n\nИсточник: https://fujixweekly.com/2020/08/31/fujifilm-x100v-film-simulation-recipe-kodak-t-max-400/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "4f87fccf-3b1a-4c90-bbca-bca131f41334"
     },
     {
@@ -911,6 +1829,19 @@
       "exposure_compensation": "0",
       "author": "@clockwise_yvr",
       "notes": "Высококонтрастный чёрно-белый рецепт от @clockwise_yvr (Fujifilm X100VI / X-Trans V), имитирующий высокочувствительную плёнку Kodak T-Max P3200.\n\nРекомендации по применению:\n• В меню камеры дополнительно задайте монохромное тонирование: Monochromatic Color WC -1, MG -1.\n• Зелёный фильтр (+G), Sharpness +4, Highlights +2 и Shadows +3 дают резкий, зернистый и драматичный ч/б рисунок.\n\nАвтор: @clockwise_yvr",
+      "usage": {
+        "lighting": [
+          "night",
+          "indoor"
+        ],
+        "genres": [
+          "street",
+          "portrait"
+        ],
+        "mood": "bw",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "8bbe2613-b88f-43a9-a608-8ab68d2f73d5"
     },
     {
@@ -935,6 +1866,18 @@
       "exposure_compensation": "+1/3 — +1",
       "author": "@iris.fuji.moments",
       "notes": "Контрастный чёрно-белый рецепт на базе Acros в стиле классической плёнки Kodak Tri-X 400 (вариант из подборки @iris.fuji.moments / Fuji X Weekly).\n\nРекомендации по применению:\n• Глубокие тени (+3), высокая чёткость (+4) и крупное сильное зерно отлично подходят для стрит-фотографии и архитектуры.\n• Сдвиг ББ R:+9, B:-9 влияет на тональный отклик монохрома.\n• При необходимости ускорить серийную съёмку Clarity можно уменьшить до 0.\n\nИсточник: @iris.fuji.moments (fujipic.app)",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "architecture"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "b75db248-0aef-49aa-9253-04ffba4931ae"
     },
     {
@@ -959,6 +1902,18 @@
       "exposure_compensation": "+1/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Версия универсального рецепта Kodak Ultramax 400, адаптированная для камер с сенсором X-Trans V.\n\nРекомендации по применению:\n• Очень универсальный рецепт: одинаково хорошо подходит для солнечного дня, пасмурной погоды, помещений, вечера, пейзажей и портретов.\n• На X-Trans V синий цвет в Classic Chrome передаётся глубже, поэтому Color Chrome FX Blue отключён (Off); для X-Trans IV его можно включить на Weak.\n\nИсточник: https://fujixweekly.com/2023/01/17/kodak-ultramax-400-a-film-simulation-recipe-for-the-fujifilm-x-t5-x-trans-v/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "d4766f3d-4a00-4dff-ab7b-262549cd2cbb"
     },
     {
@@ -983,6 +1938,18 @@
       "exposure_compensation": "0",
       "author": "@fujifilm.guide",
       "notes": "Кинематографичный тёплый рецепт на базе Classic Negative для вечерней и ночной съёмки.\n\nРекомендации по применению:\n• Идеален для городских сумерек, освещённых витрин, смешанного искусственного света и уютных интерьеров.\n• Highlights -2 мягко сдерживает пересветы от фонарей и неоновых вывесок.\n• Тёплый сдвиг ББ (R:+3, B:-5) компенсирует холодный современный уличный свет.\n\nИсточники: fujipic.com, fujiflavours.com (@fujifilm.guide)",
+      "usage": {
+        "lighting": [
+          "night",
+          "indoor"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "333020e3-65ab-4831-b00d-317c11a17c70"
     },
     {
@@ -1007,6 +1974,18 @@
       "exposure_compensation": "0",
       "author": "@solovieva.nasty",
       "notes": "Мягкий ностальгический городской рецепт из подборки @solovieva.nasty на базе Classic Chrome с Auto (White Priority) и максимальной мягкостью Clarity -5.\n\nРекомендации по применению:\n• Хорош для уличных сцен, пасмурных мегаполисов, вывесок и повседневных прогулок.\n• White Priority удерживает нейтральный баланс на серых и белых поверхностях при тёплом сдвиге R:+3, B:-5.\n\nАвтор: @solovieva.nasty",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "e0746d53-5725-4211-84ca-90806e16212f"
     },
     {
@@ -1031,6 +2010,18 @@
       "exposure_compensation": "+1/3 — +2/3",
       "author": "X Receipt Base",
       "notes": "Тёплый янтарный рецепт на базе Nostalgic Neg. для камер с сенсором X-Trans V.\n\nРекомендации по применению:\n• Великолепен в закатном свете, интерьерах и при съёмке винтажных деталей.\n• Мягкие света сохраняют детали на ярком небе и светлых фасадах.\n• Отлично передаёт рыжие, охристые и жёлтые оттенки.",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "overcast"
+        ],
+        "genres": [
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "cf910a12-a2c4-4d8c-8e69-71eda7321c29"
     },
     {
@@ -1055,6 +2046,19 @@
       "exposure_compensation": "+2/3",
       "author": "Film.Recipes",
       "notes": "Яркий и жизнерадостный рецепт на базе Nostalgic Negative с бирюзовым небом и выразительной палитрой, вдохновлённый сканами плёнки Kodak Gold.\n\nРекомендации по применению:\n• Ключевая особенность — Auto (White Priority) со сдвигом R:-5, который уводит света и небо в прохладный бирюзовый оттенок, а зелень делает мягкой и плёночной.\n• Рецепт рассчитан на светлую подачу при экспокоррекции +2/3 EV и отрицательной чёткости Clarity -3.\n• Особенно хорош летом, на пляже, в солнечных пейзажах, но интересно раскрывается и в пасмурную погоду.\n\nИсточник: https://film.recipes/2026/06/05/nostalgic-gold-200-bright-skies-summer-film-recipe/",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "golden_hour"
+        ],
+        "genres": [
+          "landscape",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "b9d0a4a0-3fd7-430c-aaed-4a1b973eede0"
     },
     {
@@ -1079,6 +2083,18 @@
       "exposure_compensation": "+2/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Один из самых ностальгических аналоговых рецептов на базе PRO Neg. Std, воссоздающий эстетику 20-летнего любительского фотоотпечатка 10×15 см из одночасовой фотолаборатории.\n\nРекомендации по применению:\n• Мягкий контраст и сильно приглушённая насыщенность (Color -4) дают ощущение выцветшего бумажного снимка.\n• Подходит не под каждый сюжет, но в подходящей ретро-обстановке смотрится очень атмосферно.\n• Совместим с X-Trans IV (X-Pro3, X100V, X-T4, X-S10, X-E4, X-T30 II) и X-Trans V.\n\nИсточник: https://fujixweekly.com/2022/06/28/fujifilm-x-e4-x-trans-iv-film-simulation-recipe-nostalgic-print/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "85abdef7-0ccf-415e-99de-2a34842623ff"
     },
     {
@@ -1103,6 +2119,18 @@
       "exposure_compensation": "0 - +1",
       "author": "@fujifilm.guide",
       "notes": "Тёплый ностальгический рецепт на базе Classic Chrome с насыщенным цветом, выразительным зерном и мягкой резкостью для фактурных городских сцен.\n\nРекомендации по применению:\n• Отлично подходит для уличной фотографии, фактурных уголков города и путешествий.\n• Для камер X-Trans V рекомендуется FX Blue: Weak (как указано в рецепте); для X-Trans IV при желании можно поставить FX Blue: Strong.\n• Если камера не поддерживает шаг Highlights 0.5, используйте -1.\n\nИсточник: fujipic.com (@fujifilm.guide)",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "eba304d5-40b1-4a89-8708-2e03e0a2fa57"
     },
     {
@@ -1127,7 +2155,57 @@
       "exposure_compensation": "0 - +1",
       "author": "@fujifilm.guide",
       "notes": "Рецепт с выраженным крупным зерном и золотисто-кремовым оттенком в духе старой просроченной негативной плёнки для мягкого городского света.\n\nРекомендации по применению:\n• Лучше всего подходит для мягкого городского освещения, пасмурных дней и лёгких сумерек.\n• Высокий контраст (Highlights +2, Shadows +3) в сочетании с 7350K придаёт плоскому свету тёплый винтажный объём.\n• Не рекомендуется для чистых студийных портретов и пейзажей, где требуется максимальная детализация.\n\nИсточник: fujipic.com (@fujifilm.guide)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "cba1732a-0d93-4a0a-a395-c5bacb1e10a2"
+    },
+    {
+      "name": "Out of Office",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR200",
+      "grain_effect": "Off",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -2,
+      "highlights": -2.0,
+      "shadows": 0.0,
+      "color": 3,
+      "sharpness": 0,
+      "noise_reduction": -4,
+      "clarity": -5,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@fujifilmx_au",
+      "notes": "Атмосферный вечерне-ночной и трэвел-рецепт из подборки Fujifilm X Series Australia (@fujifilmx_au) на базе Classic Negative с выраженным эффектом мягкого свечения (halation).\n\nРекомендации по применению:\n• Максимально сниженная чёткость (Clarity -5) и смягчённые света (Highlights -2) создают характерный эффект «диффузионного фильтра» (Black Pro-Mist) вокруг ночных фонарей, вывесок и уличных ламп.\n• Отключённое зерно (Grain Off), Color +3 и Color Chrome Strong сохраняют чистые насыщенные цвета при съёмке в сумерках и ночью.\n• Баланс белого по выбору: Auto (универсально) или фиксированный 5600K (для более тёплой кинематографичной передачи ночных сцен), сдвиг R+2, B-2.\n• Из-за Clarity -5 камера обрабатывает кадр с паузой — лучше подходит для вдумчивой неспешной съёмки.\n\nИсточник: @fujifilmx_au",
+      "usage": {
+        "lighting": [
+          "night",
+          "indoor"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "ffdea5f8-6ce1-44fc-af34-e615c596bfc9"
     },
     {
       "name": "Overcast Film",
@@ -1151,6 +2229,17 @@
       "exposure_compensation": "0",
       "author": "@iamkuroe.photography",
       "notes": "Сдержанный плёночный рецепт от @iamkuroe.photography на базе Classic Negative для пасмурной погоды и переменного света.\n\nРекомендации по применению:\n• Фиксированный баланс белого 5600K со сдвигом R:+1, B:-1 сохраняет естественную прохладу пасмурного неба и тёплые отблески на фасадах.\n• Color Chrome FX Blue Strong углубляет холодные тона, а Clarity +1 добавляет лёгкую чёткость фактуре.\n• Совместим с камерами X-Trans IV и X-Trans V.\n\nАвтор: @iamkuroe.photography",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "de54a8b5-6506-48ce-9aac-d9e24f1f8684"
     },
     {
@@ -1175,7 +2264,55 @@
       "exposure_compensation": "+1/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Насыщенный прибрежный рецепт с акцентом на глубокие синие и тёплые золотистые тона.\n\nРекомендации по применению:\n• Идеален для моря, пляжа, неба с облаками и яркого полуденного солнца.\n• Color Chrome FX Blue на Strong красиво углубляет синеву неба и воды.\n• В пасмурную погоду может давать избыточно тёплый оттенок из-за Shade ББ.",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "655ccbd6-a4ed-4df3-a71f-3a3bdccfd2a5"
+    },
+    {
+      "name": "Patina Negative",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Small",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Kelvin",
+      "wb_kelvin": "6150K",
+      "wb_shift_red": 4,
+      "wb_shift_blue": -5,
+      "highlights": -2.0,
+      "shadows": 1.0,
+      "color": 4,
+      "sharpness": 0,
+      "noise_reduction": -4,
+      "clarity": -3,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Ностальгический кинематографичный рецепт от Даниэля Пестки (@dannys.frames, dannysframes.de) на базе Classic Negative с благородной винтажной «патиной».\n\nРекомендации по применению:\n• Тёплая температура 6150K со сдвигом R+4, B-5 и Color +4 придают снимкам богатый аналоговый оттенок старой цветной плёнки.\n• Смягчённые света (-2), слегка углублённые тени (+1), Clarity -3 и деликатное мелкое зерно (Weak / Small) создают мягкий, но объёмный рисунок с плавными переходами.\n• Хорошо подходит для городских прогулок, старинной архитектуры, тёплого дневного и предзакатного света.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "golden_hour"
+        ],
+        "genres": [
+          "street",
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "88c4beba-ac02-4856-83dc-12d92d8b93d2"
     },
     {
       "name": "Phang Nga Gold",
@@ -1199,6 +2336,19 @@
       "exposure_compensation": "0",
       "author": "@cgst.reet_photography",
       "notes": "Насыщенный солнечный рецепт из таиландской серии от @cgst.reet_photography (залив Пхангнга) на базе Nostalgic Neg.\n\nРекомендации по применению:\n• Высокая насыщенность Color +4 и тёплый сдвиг (R+3, B-4) при мягких светах (-2) подчёркивают золотистые оттенки, зелень островов и глубину морской воды.\n• Повышенная резкость (Hard = +2) и лёгкое мелкое зерно (Weak / Small) сохраняют чёткость удалённых пейзажей и фактуру скал.\n• Лучше всего подходит для солнечных морских пейзажей, путешествий и яркой тропической природы.\n• Примечание: Dynamic Range, Clarity, ISO и экспокоррекция на карточке автора не указаны (установлены базовые значения; при ярком солнце рекомендуется DR200/DR400).\n\nАвтор: @cgst.reet_photography",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "landscape",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": "summer"
+      },
       "id": "52a04fe5-afdf-4ac1-9a2e-83092f769f0a"
     },
     {
@@ -1223,6 +2373,18 @@
       "exposure_compensation": "0 — +2/3",
       "author": "Fuji X Weekly",
       "notes": "Альтернативный вариант рецепта PRO Negative 160C на базе PRO Neg. Hi, созданный специально для камер, в которых нет новой симуляции REALA ACE.\n\nРекомендации по применению:\n• По характеру цвета и контраста на 90–95% близок к версии на REALA ACE, с сочной цветопередачей (Color +4).\n• Отлично подходит для повседневной съёмки, улицы и портретов на камерах X-Trans IV и X-Trans V.\n• Если ваша камера поддерживает REALA ACE (X100VI, X-T50 и новее), можно также попробовать версию на REALA ACE.\n\nИсточник: https://fujixweekly.com/2024/03/28/pro-negative-160c-film-simulation-recipe-for-fujifilm-x-trans-iv-x-trans-v/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "31f0fc3e-00a9-44f4-86ee-3fa6f3bf71b9"
     },
     {
@@ -1247,6 +2409,17 @@
       "exposure_compensation": "0",
       "author": "X Receipt Base",
       "notes": "Чистая и точная цветопередача с лёгким плёночным оттенком по мотивам Fujichrome Provia 100F.\n\nРекомендации по применению:\n• Прекрасно передаёт природные ландшафты, зелень и синее небо без перенасыщения.\n• Подходит для ситуаций, когда нужна достоверная передача цветов.",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "33f53e47-1670-43a1-b0bc-985f141ef50e"
     },
     {
@@ -1271,6 +2444,18 @@
       "exposure_compensation": "0",
       "author": "@Miaowumiaowu",
       "notes": "Чистый и сдержанный рецепт без зерна на базе Classic Negative для выставок, музеев и помещений (от @Miaowumiaowu / @fujistyle_app).\n\nРекомендации по применению:\n• Auto (White Priority) с нулевыми сдвигами сохраняет нейтральный белый цвет стен и галерейного освещения.\n• Отключённое шумоподавление смягчено до 0, а зерно выключено для аккуратных интерьерных и предметных кадров.\n\nАвтор: @Miaowumiaowu (@fujistyle_app)",
+      "usage": {
+        "lighting": [
+          "indoor"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "9e4c3096-a412-4eee-8961-85235bc5198f"
     },
     {
@@ -1295,6 +2480,19 @@
       "exposure_compensation": "+1/3",
       "author": "Film.Recipes",
       "notes": "Рецепт на базе REALA ACE, стремящийся передать чистые, контролируемые и благородные цвета камер Leica с их характерными деликатными розовато-красными оттенками.\n\nРекомендации по применению:\n• Зернистость отключена (Grain Off), а эффекты Color Chrome сохраняют глубину цветных объектов даже при повышенной насыщенности (Color +3).\n• Хорошо подходит для архитектуры, репортажа, предметной и повседневной съёмки без излишней стилизации.\n\nИсточник: https://film.recipes/2026/02/15/real-leica-film-recipe/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "65952a1a-f342-43ac-b2c1-0d27638c9916"
     },
     {
@@ -1319,6 +2517,18 @@
       "exposure_compensation": "0 — +1/3",
       "author": "X Receipt Base",
       "notes": "Сбалансированный повседневный рецепт на основе симуляции REALA ACE (X-Trans V).\n\nРекомендации по применению:\n• Нейтральный, но выразительный цвет с аккуратным контрастом.\n• Подходит как базовый профиль «на каждый день» для семьи, поездок и репортажа.\n• White Priority сохраняет чистые белые оттенки при смешанном освещении.",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "efc60753-a1fb-4324-9f7c-6523aa2cd31b"
     },
     {
@@ -1343,6 +2553,18 @@
       "exposure_compensation": "0",
       "author": "Reggie Ballesteros",
       "notes": "Универсальный контрастный чёрно-белый рецепт от Реджи Баллестероса (@reggiebphoto) на базе Acros + R в духе документальной плёнки Ilford HP5.\n\nРекомендации по применению:\n• Красный фильтр (+R) затемняет голубое небо, выделяет облака и подчёркивает фактуру и контраст в стрит-фотографии и архитектуре.\n• В меню камеры установите D Range Priority: Off при Dynamic Range: Auto.\n• Совет автора: снимайте в JPEG + RAW, чтобы при желании потом иметь цветной вариант кадра.\n\nАвтор: Reggie Ballesteros (@reggiebphoto)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "architecture"
+        ],
+        "mood": "bw",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "c03b1cae-e0f7-443b-b984-8f4bdaecd6af"
     },
     {
@@ -1367,6 +2589,18 @@
       "exposure_compensation": "0",
       "author": "Reggie Ballesteros",
       "notes": "Рецепт от Реджи Баллестероса (@reggiebphoto) на базе симуляции REALA ACE (создан для серии съёмок в Маниле).\n\nРекомендации по применению:\n• В меню камеры используйте Dynamic Range: Auto и D Range Priority: Auto.\n• Лёгкий тёплый сдвиг ББ (R:+1, B:-3), Color +2 и мягкая резкость (-2) дают живой плёночный цвет с хорошей проработкой синих тонов (FX Blue Strong).\n• Нулевая чёткость (Clarity 0) не замедляет серийную съёмку; предназначен для камер X-Trans V с поддержкой REALA ACE.\n\nАвтор: Reggie Ballesteros (@reggiebphoto)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "f69989bb-95f5-4f29-b885-9a6c43272043"
     },
     {
@@ -1391,6 +2625,18 @@
       "exposure_compensation": "+1/3 — +2/3",
       "author": "Reggie Ballesteros",
       "notes": "Мягкий универсальный рецепт с естественными телесными оттенками и широким динамическим диапазоном в стиле Kodak Portra 400.\n\nРекомендации по применению:\n• Подходит для портретов, повседневной съёмки и переменчивой погоды.\n• Благодаря Auto WB + тёплому сдвигу даёт стабильный цвет в помещении и на улице.\n• При съёмке против света не бойтесь чуть переэкспонировать (+1/3..+2/3).",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "portrait",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "d1ab6e58-3b02-48d6-8561-908fba476b27"
     },
     {
@@ -1415,6 +2661,17 @@
       "exposure_compensation": "0",
       "author": "Reggie Ballesteros",
       "notes": "Новый популярный рецепт от Реджи Баллестероса (автора Reggie’s Portra), выполненный на базе Classic Negative в эстетике плёнки Fujicolor Superia.\n\nРекомендации по применению:\n• В отличие от многих рецептов Classic Negative, калиброван с особым вниманием к портретам и достоверной, богатой передаче разных оттенков кожи.\n• Более контрастный, зернистый и атмосферный, чем Reggie’s Portra: расставляет акценты на эмоциях и характере кадра.\n• Лучше всего раскрывается при направленном свете, когда фотограф осознанно работает со светлыми акцентами или глубокими тенями.\n\nИсточник: https://fujixweekly.com/2026/03/12/reggies-superia-a-fujifilm-recipe-for-x-trans-iv-v-cameras/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "portrait"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "431ba9b1-5253-435f-aad2-93aa992423fd"
     },
     {
@@ -1439,6 +2696,18 @@
       "exposure_compensation": "-1/3",
       "author": "Film.Recipes",
       "notes": "Яркий ностальгический рецепт на базе Classic Chrome, вдохновлённый найденным рулоном просроченной плёнки Kodak ColorPlus 200.\n\nРекомендации по применению:\n• Простые и понятные настройки дают жизнерадостный «кодаковский» цвет без сложной подготовки.\n• Разработан для X-Trans IV, но легко переносится на любые современные камеры X-Trans V.\n\nИсточник: https://film.recipes/2023/09/01/rescued-colorplus-from-a-found-kodak-film/",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "494a6127-06b7-4d22-b277-389da98edc19"
     },
     {
@@ -1463,7 +2732,56 @@
       "exposure_compensation": "0",
       "author": "@iamkuroe.photography",
       "notes": "Тёплый и насыщенный рецепт от @iamkuroe.photography на базе Nostalgic Negative с глубоким синим небом и золотистым светом.\n\nРекомендации по применению:\n• Отлично подходит для солнечных городских прогулок, архитектуры и закатного света.\n• Дневной баланс белого (Daylight, R:+2, B:-2) в паре с Nostalgic Neg. делает тёплые оттенки мягкими, сохраняя чистую синеву неба.\n• Нулевая чёткость (Clarity 0) не замедляет серийную съёмку; предназначен для камер X-Trans V.\n\nАвтор: @iamkuroe.photography",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "architecture"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "fce55866-0726-4b5f-b3f5-e30d52003327"
+    },
+    {
+      "name": "Soft Ember",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Weak / Large",
+      "color_chrome_effect": "Weak",
+      "color_chrome_fx_blue": "Weak",
+      "white_balance": "Kelvin",
+      "wb_kelvin": "6500K",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -1,
+      "highlights": -2.0,
+      "shadows": -0.5,
+      "color": 4,
+      "sharpness": -1,
+      "noise_reduction": -4,
+      "clarity": -4,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0 — +2/3",
+      "author": "@dannys.frames",
+      "notes": "Тёплый мечтательный плёночный рецепт от Даниэля Пестки (@dannys.frames, dannysframes.de) на базе Classic Negative («рецепт, похожий на воспоминание»).\n\nРекомендации по применению:\n• Баланс белого 6500K (R+2, B-1) и Color +4 наполняют кадр мягким янтарным теплом и золотистыми тонами.\n• Мягкие света (Highlights -2), деликатные тени (Shadows -0.5) и Clarity -4 создают воздушное плёночное свечение без жёсткого цифрового контраста.\n• Прекрасно раскрывается в золотой час, на осенней природе, в загородных пейзажах и в контровом свете.\n• Альтернативный более тёплый вариант из ранней карточки автора: WB Shift R+2 / B-3, Shadows -1, Clarity -3.\n• Из-за отрицательного Clarity камера сохраняет кадры с небольшой задержкой.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "overcast"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "autumn"
+      },
+      "id": "50644990-4ec9-4f32-951e-9088093e20b7"
     },
     {
       "name": "Soft Rust",
@@ -1487,6 +2805,18 @@
       "exposure_compensation": "-2/3 — 0",
       "author": "Daniel J. Schwarz",
       "notes": "Мягкий ржаво-янтарный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Classic Negative («Rust colour, gentle light»).\n\nРекомендации по применению:\n• Разработан для мягкого рассеянного или пасмурного света: сильный тёплый сдвиг (R:+6, B:-6) и Color +4 вытягивают тёплые охристые и терракотовые оттенки даже в серую погоду.\n• Clarity -4 и Sharpness -2 создают выраженную мягкую дымку, а Shadows +2 сохраняет глубину теней.\n• Оптимизирован для камер с сенсором X-Trans V.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "b3936fbc-c018-48a0-b60d-eddc6c0f739f"
     },
     {
@@ -1511,6 +2841,17 @@
       "exposure_compensation": "0",
       "author": "@iamkuroe.photography",
       "notes": "Очень мягкий, кинематографичный рецепт от @iamkuroe.photography на базе Eterna с низким контрастом и деликатной дымкой.\n\nРекомендации по применению:\n• Смягчённые света (-2) и поднятые тени (-2) в сочетании с DR400 бережно сохраняют детали в ярких и тёмных участках кадра.\n• Отрицательная чёткость (Clarity -2) и тёплый сдвиг ББ (R:+1, B:-2) подходят для спокойной повседневной съёмки и прогулок выходного дня.\n• Совместим с камерами X-Trans IV и X-Trans V.\n\nАвтор: @iamkuroe.photography",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "5a811af2-7e96-417c-90bd-d5021b37cbdb"
     },
     {
@@ -1535,6 +2876,17 @@
       "exposure_compensation": "0",
       "author": "@cgst.reet_photography",
       "notes": "Дневной уличный рецепт из таиландской серии от @cgst.reet_photography (переулки Бангкока в полдень) на базе Classic Neg.\n\nРекомендации по применению:\n• Смягчённые света и тени (-1 / -1) укрощают жёсткий полуденный свет, сохраняя фирменный плёночный характер Classic Neg.\n• Color +2, Color Chrome Strong (без FX Blue) и тёплый сдвиг (R+1, B-2) делают тёплые акценты (терракота, оранжевые ткани, солнечные стены) особенно выразительными.\n• Мягкая резкость (Soft = -2) и крупное зерно (Strong / Large) идеально подходят для уличной съёмки при ярком верхнем солнце.\n• Примечание: Dynamic Range, Clarity, ISO и экспокоррекция на карточке автора не указаны (установлены базовые значения).\n\nАвтор: @cgst.reet_photography",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "169350b3-432c-49ac-a6b3-b3fd237cba70"
     },
     {
@@ -1559,6 +2911,18 @@
       "exposure_compensation": "0 — +2/3",
       "author": "Daniel J. Schwarz",
       "notes": "Холодноватый атмосферный рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Eterna Bleach Bypass («Metal, concrete and rain» — металл, бетон и дождь).\n\nРекомендации по применению:\n• Создан для городской среды, индустриальных пейзажей, пасмурной и дождливой погоды.\n• Прохладный сдвиг ББ (R:-1, B:+2) и сглаженные света/тени (-1 / -1) дают чистый стальной оттенок без пересветов.\n• Оптимизирован для камер с сенсором X-Trans V.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "street",
+          "landscape"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "d9d3139d-35b8-4ad2-95f2-1cd255dc0549"
     },
     {
@@ -1583,6 +2947,19 @@
       "exposure_compensation": "0 — +1",
       "author": "Osan Bilgi",
       "notes": "Популярный летний рецепт от Осана Бильги (@osanbilgi) на базе Classic Chrome с документальной палитрой, бирюзово-синими оттенками и тёплым солнечным акцентом.\n\nРекомендации по применению:\n• Отлично подходит для яркого летнего солнца, морских набережных, европейских городов и золотого часа.\n• Мягкие света (-2) и тени (-2) в паре с DR400 и Clarity -4 сохраняют детали в контрастном полуденном свете.\n\nАвтор: Osan Bilgi (@osanbilgi) · Пост: @iris.fuji.moments",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "907c19e7-5c7e-41b8-a6e5-8fb68146a6c7"
     },
     {
@@ -1607,6 +2984,19 @@
       "exposure_compensation": "0 — +1",
       "author": "Daniel J. Schwarz",
       "notes": "Солнечный летний рецепт от Даниэля Дж. Шварца (Daniel J. Schwarz) на базе Classic Chrome с бирюзовыми оттенками неба, мягким контрастом и выраженным свечением Clarity -5.\n\nРекомендации по применению:\n• Спроектирован для жёсткого летнего света и золотого часа: DR400 и Highlights/Shadows (-2 / -2) сохраняют детали и в светах, и в тенях.\n• Сдвиг ББ R:+3, B:-6 и Color +4 придают снимкам тёплое кинематографичное настроение.\n• Совместим с камерами X-Trans V и поздними X-Trans IV.\n\nАвтор: Daniel J. Schwarz (@danieljschwarz, danieljschwarz.com)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "sunny"
+        ],
+        "genres": [
+          "street",
+          "travel"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "summer"
+      },
       "id": "4baaa076-9e02-4f16-8eb3-e723684ffe19"
     },
     {
@@ -1631,6 +3021,17 @@
       "exposure_compensation": "-1/3 - +1/3",
       "author": "@fujifilm.guide",
       "notes": "Яркий уличный рецепт на базе Classic Negative, имитирующий лабораторный скан потребительской плёнки Fujicolor Superia для красочных городских сцен.\n\nРекомендации по применению:\n• Прекрасно работает на красочных улицах при дневном свете (WB Daylight + прохладный сдвиг R:-2, B:+3).\n• Сочетание Clarity +3 и Sharpness -3 даёт выразительный микроконтраст без цифровой резкости.\n• Динамический диапазон в режиме Auto (DR Range / D Range Priority: Auto).\n\nИсточник: fujipic.com (@fujifilm.guide)",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "cool",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "6059b808-542e-4dfc-975b-90c0c892a87a"
     },
     {
@@ -1655,6 +3056,19 @@
       "exposure_compensation": "+1/3 — +2/3",
       "author": "Fuji X Weekly",
       "notes": "Характерная зелёно-пурпурная палитра потребительской плёнки Fujifilm Superia 400.\n\nРекомендации по применению:\n• Хорошо работает в городской среде, с неоном в сумерках и листвой днём.\n• Смягчённая резкость и отрицательная чёткость дают приятный плёночный объём.\n• Для X-Trans IV и V даёт практически идентичный рисунок.",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "night"
+        ],
+        "genres": [
+          "street",
+          "landscape"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "445d2204-db8c-4e81-a835-cf84626257a9"
     },
     {
@@ -1679,7 +3093,93 @@
       "exposure_compensation": "0 — +2/3",
       "author": "Fuji X Weekly",
       "notes": "Классический контрастный чёрно-белый рецепт с выразительным зерном в духе Kodak Tri-X 400.\n\nРекомендации по применению:\n• Красный фильтр (+R) затемняет голубое небо и выделяет светлые облака и архитектуру.\n• Для более мягкой кожи в портретах переключите симуляцию на Acros + Ye или обычный Acros.\n• Отлично смотрится на высоком ISO в сумерках и в стрит-фотографии.",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "architecture"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "ae0349ae-df3a-4ed8-809d-d8f9a57ae8ae"
+    },
+    {
+      "name": "Tri-X 400 Salt",
+      "film_simulation": "Acros + R",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Off",
+      "color_chrome_fx_blue": "Off",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 2,
+      "wb_shift_blue": -4,
+      "highlights": 1.0,
+      "shadows": 3.0,
+      "color": 0,
+      "sharpness": 1,
+      "noise_reduction": -4,
+      "clarity": 3,
+      "iso": "Auto (400–6400)",
+      "exposure_compensation": "0",
+      "author": "@the_hyper",
+      "notes": "Драматичный высококонтрастный чёрно-белый рецепт от @the_hyper на базе Acros + Red Filter, вдохновлённый эстетикой плёнки Kodak Tri-X 400 и работами Себастьяна Сальгадо («Соль земли»).\n\nРекомендации по применению:\n• Красный фильтр (+R) заметно затемняет небо, выделяет облака и подчёркивает фактуру архитектуры и кожи.\n• Глубокие тени (Shadow +3), Clarity +3, Sharpness +1 и крупное сильное зерно (Strong / Large) создают выразительный «зернистый» репортажный рисунок.\n• Тонирование монохрома (Monochromatic Color): WC 0, MG 0 (нейтральный ч/б без оттенка).\n• Из-за Clarity +3 камера сохраняет кадр чуть дольше — для динамичной серии можно снизить Clarity до 0.\n• Отлично подходит для уличной, документальной съёмки, портретов с жёстким светом и выразительных пейзажей.\n\nАвтор: @the_hyper",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "portrait",
+          "landscape"
+        ],
+        "mood": "bw",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "74af215b-3dc6-4a92-a82f-d9cde98fb0cb"
+    },
+    {
+      "name": "Veloura",
+      "film_simulation": "Classic Neg.",
+      "sensor": "X-Trans IV / V",
+      "dynamic_range": "DR400",
+      "grain_effect": "Strong / Large",
+      "color_chrome_effect": "Strong",
+      "color_chrome_fx_blue": "Strong",
+      "white_balance": "Auto",
+      "wb_kelvin": "",
+      "wb_shift_red": 5,
+      "wb_shift_blue": -5,
+      "highlights": -2.0,
+      "shadows": 2.0,
+      "color": 4,
+      "sharpness": -1,
+      "noise_reduction": -4,
+      "clarity": -1,
+      "iso": "Auto (до 6400)",
+      "exposure_compensation": "0",
+      "author": "@dannys.frames",
+      "notes": "Насыщенный кинематографичный рецепт от @dannys.frames (dannysframes.de) на базе Classic Negative с глубокими тенями и выразительным аналоговым характером.\n\nРекомендации по применению:\n• Контрастное сочетание мягких светов (Highlights -2) и плотных теней (Shadows +2) удерживает детали в контровом солнце и добавляет драматичный объём.\n• Высокая насыщенность Color +4, сильный тёплый сдвиг (Auto, R+5, B-5), Color Chrome Strong, FX Blue Strong и крупное зерно (Strong / Large) формируют бархатистую тёплую палитру.\n• Идеален для закатных портретов в контровом свете, атмосферных прогулок и сцен с низким тёплым солнцем.\n\nАвтор: @dannys.frames (dannysframes.de)",
+      "usage": {
+        "lighting": [
+          "golden_hour",
+          "overcast"
+        ],
+        "genres": [
+          "portrait"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": ""
+      },
+      "id": "a6379076-a2e2-46f4-8ff5-e94b375f6205"
     },
     {
       "name": "Venice",
@@ -1703,6 +3203,19 @@
       "exposure_compensation": "-1/3 — 0",
       "author": "@thefujinomad",
       "notes": "Рецепт от @thefujinomad (Тим, Мюнхен), снятый на Fujifilm X-H2 (слот C4) на базе Classic Negative с выразительным контрастом и насыщенной цветовой палитрой.\n\nРекомендации по применению:\n• Хорошо подходит для уличной фотографии, европейской архитектуры, отражений на воде и трэвел-сцен.\n• Небольшая отрицательная экспокоррекция (-1/3 — 0) сохраняет фактуру в светах при Highlights +1 и Shadows +1.\n• Оптимизирован для сенсора X-Trans V (X-H2, X-T5, X100VI и др.), также совместим с X-Trans IV.\n\nАвтор: @thefujinomad (thefujinomad.com)",
+      "usage": {
+        "lighting": [
+          "all_light"
+        ],
+        "genres": [
+          "street",
+          "architecture",
+          "travel"
+        ],
+        "mood": "neutral",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "27894786-8510-40b4-9ba1-ddd6c9e00299"
     },
     {
@@ -1727,6 +3240,19 @@
       "exposure_compensation": "+2/3 — +1",
       "author": "Fuji X Weekly",
       "notes": "Очень сочный и выразительный рецепт на базе Velvia, вдохновлённый стилем слайд-плёнки Velvia 50 и более мягкий, чем экстремальный рецепт The Rockwell.\n\nРекомендации по применению:\n• При высокой насыщенности (Color +4) обладает смягчённым контрастом (Highlights -2, Shadows -1), поэтому хорошо работает и на ярком солнце, и в пасмурную погоду или в тени.\n• Лучше всего подходит для ярких пейзажей и природы на открытом воздухе; не рекомендуется для портретов и искусственного света.\n• Совместим с X-Pro3, X100V, X-T4, X-S10, X-E4, X-T30 II и камерами X-Trans V.\n\nИсточник: https://fujixweekly.com/2022/05/15/fujifilm-x-e4-x-trans-iv-film-simulation-recipe-vibrant-velvia/",
+      "usage": {
+        "lighting": [
+          "sunny",
+          "overcast"
+        ],
+        "genres": [
+          "portrait",
+          "landscape"
+        ],
+        "mood": "neutral",
+        "pace": "slow",
+        "season": ""
+      },
       "id": "a1f9b7d4-6957-42a5-b91e-63f8558f57a8"
     },
     {
@@ -1751,6 +3277,17 @@
       "exposure_compensation": "0",
       "author": "Film.Recipes",
       "notes": "Насыщенно-жёлтый ностальгический рецепт на базе Classic Negative, меняющий настроение в зависимости от освещения — от летних каникул до золотого осеннего леса.\n\nРекомендации по применению:\n• Баланс белого Shade со сдвигом B:-8 создаёт тёплый жёлтый тон, а пониженный цвет (Color -4) сохраняет мягкий состаренный вид.\n• Отрицательная чёткость Clarity -4 смягчает зону нерезкости и добавляет лёгкую дымку в духе винтажных объективов.\n• Прекрасно подходит для прогулок по парку, осени и тёплых солнечных дней.\n\nИсточник: https://film.recipes/2026/11/13/vintage-park-film-recipe/",
+      "usage": {
+        "lighting": [
+          "sunny"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "slow",
+        "season": "autumn"
+      },
       "id": "86f77990-a506-42d8-8fab-8c9d2e3eaa8e"
     },
     {
@@ -1775,6 +3312,17 @@
       "exposure_compensation": "0",
       "author": "Film.Recipes",
       "notes": "Рецепт имитации классической негативной пленки для фотопрогулок по лесам, лесополосам и на природе\n\nПоследние пару недель меня отвлекало прибытие моей камеры X-S20. В то время как многие в мире Fujifilm наслаждаются своими новыми камерами X100VI, я получаю не меньше удовольствия от этой модели, заменившей мою надежную X-S10.\n\nЯ объясняю это потому, что, хотя я много тестировал Nostalgic Negative, я также снова обратился к симуляции Classic Negative. Сравнивая их, я по-новому оценил прекрасные оттенки зеленого и характерные цвета при использовании Classic Negative в естественной обстановке и лесу. Красные оттенки также выглядят великолепно, а более насыщенный цвет особенно ярко проявляется в пасмурную или дождливую погоду.\n\nВ стандартном режиме «Классический негатив» зеленые участки ваших фотографий имеют синий оттенок, что сильно напоминает снимки, сделанные на пленку Fujicolor, но для этого эффекта сильная настройка синего цвета (-5) возвращает изображение к более естественному и современному виду. Как вы увидите ниже, этот новый стиль отлично подходит для съемки природы и зеленых зон леса или лесополосы. Если вы живете в части света, где сейчас сезон зелени, думаю, вам понравится рецепт пленки Woodland Negative.\n\nИсточник: https://film.recipes/2024/03/14/woodland-negative-outdoor-classic-negative/",
+      "usage": {
+        "lighting": [
+          "overcast"
+        ],
+        "genres": [
+          "landscape"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "ad4f7fa3-b858-4479-b1ba-d0dc2d98b02f"
     },
     {
@@ -1799,6 +3347,17 @@
       "exposure_compensation": "0",
       "author": "@cgst.reet_photography",
       "notes": "Ночной уличный рецепт из таиландской серии от @cgst.reet_photography (улица Яоварат, Чайнатаун в Бангкоке) на базе Classic Neg.\n\nРекомендации по применению:\n• Жёсткая тоновая кривая (+1 / +1), высокая насыщенность Color +3 и Color Chrome FX Blue Strong усиливают контраст между холодным неоном и тёплыми вывесками.\n• Мелкое сильное зерно (Strong / Small) и мягкая резкость (Soft = -2) дают кинематографичную текстуру в сумерках и ночью.\n• Важно: на карточке автора для баланса белого указан режим Kelvin без конкретного значения (сдвиг R+1, B-3) — подберите температуру вручную под сцену (ориентир 3800–4500K для прохладного ночного города и неона).\n• Примечание: Dynamic Range, Clarity, ISO и экспокоррекция на карточке автора не указаны.\n\nАвтор: @cgst.reet_photography",
+      "usage": {
+        "lighting": [
+          "night"
+        ],
+        "genres": [
+          "street"
+        ],
+        "mood": "warm",
+        "pace": "fast",
+        "season": ""
+      },
       "id": "51f0ba53-cb19-4053-bab9-e61e6ad5ca49"
     }
   ]

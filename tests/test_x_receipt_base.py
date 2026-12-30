@@ -598,6 +598,81 @@ class TestTkinterUI(unittest.TestCase):
         self.assertEqual(resolve("Kelvin", "6420K"), (6420, "Kelvin · 6420K"))
         self.assertEqual(resolve("Kelvin", ""), (None, "Kelvin (не задан)"))
 
+    def test_usage_icons_rendering_tooltip_and_v2_migration(self) -> None:
+        from models import (
+            USAGE_GENRE_OPTIONS,
+            USAGE_LIGHTING_OPTIONS,
+            USAGE_MOOD_OPTIONS,
+            USAGE_PACE_OPTIONS,
+            USAGE_SEASON_OPTIONS,
+        )
+        from storage import SCHEMA_VERSION
+        from ui.usage_icons import get_usage_icon
+
+        # Все 20 графических символов генерируются без ошибок
+        all_codes = (
+            list(USAGE_LIGHTING_OPTIONS)
+            + list(USAGE_GENRE_OPTIONS)
+            + list(USAGE_MOOD_OPTIONS)
+            + list(USAGE_PACE_OPTIONS)
+            + [c for c in USAGE_SEASON_OPTIONS if c]
+        )
+        self.assertEqual(len(all_codes), 20)
+        for code in all_codes:
+            img = get_usage_icon(code, master=self.app, size=24)
+            self.assertEqual((img.width(), img.height()), (24, 24))
+
+        # Иконки отображаются справа от названия рецепта и имеют подсказки
+        self.app.deiconify()
+        self.app.update()
+        detail = self.app.detail_panel
+        self.assertIsNotNone(detail.usage_icons_frame)
+        assert detail.usage_icons_frame is not None
+        self.assertIsNotNone(detail._title_label)
+        assert detail._title_label is not None
+
+        icon_widgets = detail.usage_icons_frame.winfo_children()
+        self.assertGreaterEqual(len(icon_widgets), 4)
+        self.assertGreaterEqual(
+            detail.usage_icons_frame.winfo_rootx(),
+            detail._title_label.winfo_rootx() + detail._title_label.winfo_width(),
+        )
+        self.assertEqual(len(detail._usage_tooltips), len(icon_widgets))
+
+        # Проверка всплытия и скрытия подсказки
+        tip = detail._usage_tooltips[0]
+        tip._show()
+        self.assertIsNotNone(tip._tip_win)
+        tip._hide()
+        self.assertIsNone(tip._tip_win)
+
+        # Автоматическая миграция базы версии 1 → версии 2
+        v1_path = Path(self.tmp_dir.name) / "legacy_v1.json"
+        v1_path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "recipes": [
+                        {
+                            "name": "Night Street Neon",
+                            "film_simulation": "Classic Neg.",
+                            "clarity": 0,
+                            "notes": "Ночной уличный рецепт для неона и витрин.",
+                        }
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        migrated = RecipeStorage(path=v1_path, seed_defaults=False)
+        saved_raw = json.loads(v1_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved_raw["version"], SCHEMA_VERSION)
+        rec = migrated.filter_recipes("")[0]
+        self.assertIn("night", rec.usage["lighting"])
+        self.assertIn("street", rec.usage["genres"])
+        self.assertEqual(rec.usage["pace"], "fast")
+
 
 class TestWebRecipeParser(unittest.TestCase):
     def test_parse_fujixweekly_format(self) -> None:

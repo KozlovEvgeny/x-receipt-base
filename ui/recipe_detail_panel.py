@@ -19,6 +19,11 @@ from models import (
     ISO_PRESETS,
     SENSORS,
     TONE_VALUES,
+    USAGE_GENRE_OPTIONS,
+    USAGE_LIGHTING_OPTIONS,
+    USAGE_MOOD_OPTIONS,
+    USAGE_PACE_OPTIONS,
+    USAGE_SEASON_OPTIONS,
     WB_SHIFT_VALUES,
     WHITE_BALANCES,
     Recipe,
@@ -26,6 +31,7 @@ from models import (
     format_tone_value,
 )
 from .theme import PALETTE, ToolTip, get_active_theme, is_dark_theme, ui_font
+from .usage_icons import get_usage_icon
 
 
 class RecipeDetailPanel(ttk.Frame):
@@ -55,6 +61,9 @@ class RecipeDetailPanel(ttk.Frame):
         self._current_recipe: Recipe | None = None
         self._initial_snapshot: dict[str, str] = {}
         self._title_label: ttk.Label | None = None
+        self.usage_icons_frame: ttk.Frame | None = None
+        self._usage_tooltips: list[ToolTip] = []
+        self._usage_edited = False
         self._grad_cache: dict[tuple[Any, ...], tk.PhotoImage] = {}
 
         self.columnconfigure(0, weight=1)
@@ -163,6 +172,15 @@ class RecipeDetailPanel(ttk.Frame):
         self.var_iso = tk.StringVar()
         self.var_exp_comp = tk.StringVar()
         self.var_author = tk.StringVar()
+        self.var_usage_lighting: dict[str, tk.BooleanVar] = {
+            code: tk.BooleanVar(value=False) for code in USAGE_LIGHTING_OPTIONS
+        }
+        self.var_usage_genres: dict[str, tk.BooleanVar] = {
+            code: tk.BooleanVar(value=False) for code in USAGE_GENRE_OPTIONS
+        }
+        self.var_usage_mood = tk.StringVar()
+        self.var_usage_pace = tk.StringVar()
+        self.var_usage_season = tk.StringVar()
 
     def _on_content_configure(self, _event: tk.Event[ttk.Frame]) -> None:
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
@@ -170,7 +188,9 @@ class RecipeDetailPanel(ttk.Frame):
     def _on_canvas_configure(self, event: tk.Event[tk.Canvas]) -> None:
         self.canvas.itemconfigure(self._canvas_window, width=event.width)
         if self._title_label is not None and self._title_label.winfo_exists():
-            self._title_label.configure(wraplength=max(200, event.width - 300))
+            icon_count = len(self.usage_icons_frame.winfo_children()) if self.usage_icons_frame is not None else 0
+            icons_w = icon_count * 27 + 16
+            self._title_label.configure(wraplength=max(140, event.width - 320 - icons_w))
 
     def _bind_mousewheel(self, widget: tk.Misc) -> None:
         widget.bind_all("<Button-4>", self._on_mousewheel_linux, add="+")
@@ -243,6 +263,9 @@ class RecipeDetailPanel(ttk.Frame):
             )
 
     def _clear_containers(self) -> None:
+        for tip in self._usage_tooltips:
+            tip._hide()
+        self._usage_tooltips.clear()
         for child in self.context_actions_frame.winfo_children():
             child.destroy()
         for child in self.header_frame.winfo_children():
@@ -251,6 +274,7 @@ class RecipeDetailPanel(ttk.Frame):
             child.destroy()
         self.notes_text_widget = None
         self._title_label = None
+        self.usage_icons_frame = None
         self.canvas.yview_moveto(0.0)
 
     def show_empty(self) -> None:
@@ -867,15 +891,38 @@ class RecipeDetailPanel(ttk.Frame):
         header_left.columnconfigure(0, weight=1)
         header_left.rowconfigure(2, weight=1)
 
+        title_row = ttk.Frame(header_left, style="Header.TFrame")
+        title_row.grid(row=0, column=0, sticky="ew")
+        title_row.columnconfigure(1, weight=1)
+
+        icon_specs = recipe.usage_icon_specs()
+        icons_w = len(icon_specs) * 27 + 16
         canvas_w = self.canvas.winfo_width()
-        wrap_w = max(200, canvas_w - 300) if canvas_w > 260 else 420
+        wrap_w = max(140, canvas_w - 320 - icons_w) if canvas_w > 260 else max(150, 410 - icons_w)
         self._title_label = ttk.Label(
-            header_left,
+            title_row,
             text=recipe.name,
             style="Title.TLabel",
             wraplength=wrap_w,
         )
         self._title_label.grid(row=0, column=0, sticky="w")
+
+        self.usage_icons_frame = ttk.Frame(title_row, style="Header.TFrame")
+        self.usage_icons_frame.grid(row=0, column=1, sticky="w", padx=(10, 0))
+        for _category, code, tip_text in icon_specs:
+            icon_img = get_usage_icon(code, master=self, size=23)
+            icon_lbl = tk.Label(
+                self.usage_icons_frame,
+                image=icon_img,
+                bg=PALETTE["surface"],
+                bd=0,
+                highlightthickness=0,
+                cursor="hand2",
+            )
+            icon_lbl._icon_ref = icon_img  # type: ignore[attr-defined]
+            icon_lbl._usage_code = code  # type: ignore[attr-defined]
+            icon_lbl.pack(side="left", padx=(0, 3))
+            self._usage_tooltips.append(ToolTip(icon_lbl, tip_text, delay_ms=160))
 
         badges_row = ttk.Frame(header_left, style="Header.TFrame")
         badges_row.grid(row=1, column=0, sticky="w", pady=(8, 0))
@@ -1052,6 +1099,16 @@ class RecipeDetailPanel(ttk.Frame):
         self.var_exp_comp.set(recipe.exposure_compensation)
         self.var_author.set(recipe.author)
 
+        self._usage_edited = not is_new
+        usage = recipe.usage
+        for code, bvar in self.var_usage_lighting.items():
+            bvar.set(code in usage.get("lighting", []))
+        for code, bvar in self.var_usage_genres.items():
+            bvar.set(code in usage.get("genres", []))
+        self.var_usage_mood.set(USAGE_MOOD_OPTIONS.get(usage.get("mood", "neutral"), USAGE_MOOD_OPTIONS["neutral"])[0])
+        self.var_usage_pace.set(USAGE_PACE_OPTIONS.get(usage.get("pace", "fast"), USAGE_PACE_OPTIONS["fast"])[0])
+        self.var_usage_season.set(USAGE_SEASON_OPTIONS.get(usage.get("season", ""), USAGE_SEASON_OPTIONS[""])[0])
+
         # Кнопки сохранения/отмены в едином верхнем ряду
         self.new_recipe_btn.configure(style="Subtle.TButton")
         ttk.Button(
@@ -1201,15 +1258,82 @@ class RecipeDetailPanel(ttk.Frame):
         add_combo(8, 0, "ISO", self.var_iso, ISO_PRESETS, readonly=False)
         add_combo(8, 1, "Экспокоррекция", self.var_exp_comp, EXPOSURE_COMP_PRESETS, readonly=False)
 
+        # Секция признаков применения (для графических значков)
+        ttk.Label(
+            self.content_frame,
+            text="ПРИЗНАКИ ПРИМЕНЕНИЯ (ЗНАЧКИ В ШАПКЕ)",
+            style="Eyebrow.TLabel",
+        ).grid(row=1, column=0, sticky="w", pady=(14, 6))
+
+        usage_frame = ttk.Frame(self.content_frame, style="Card.TFrame")
+        usage_frame.grid(row=2, column=0, sticky="ew")
+        usage_frame.columnconfigure(0, weight=1)
+
+        def _mark_usage_edited(*_args: object) -> None:
+            self._usage_edited = True
+
+        ttk.Label(usage_frame, text="Освещение (до 2):", style="CardMuted.TLabel").grid(
+            row=0, column=0, sticky="w", pady=(0, 3)
+        )
+        light_row = ttk.Frame(usage_frame, style="Card.TFrame")
+        light_row.grid(row=1, column=0, sticky="ew", pady=(0, 6))
+        for idx, (code, (title, _desc)) in enumerate(USAGE_LIGHTING_OPTIONS.items()):
+            ttk.Checkbutton(
+                light_row,
+                text=title,
+                variable=self.var_usage_lighting[code],
+                style="Surface.TCheckbutton",
+                command=_mark_usage_edited,
+            ).grid(row=idx // 3, column=idx % 3, sticky="w", padx=(0, 12), pady=2)
+
+        ttk.Label(usage_frame, text="Жанры (до 3):", style="CardMuted.TLabel").grid(
+            row=2, column=0, sticky="w", pady=(0, 3)
+        )
+        genre_row = ttk.Frame(usage_frame, style="Card.TFrame")
+        genre_row.grid(row=3, column=0, sticky="ew", pady=(0, 8))
+        for idx, (code, (title, _desc)) in enumerate(USAGE_GENRE_OPTIONS.items()):
+            ttk.Checkbutton(
+                genre_row,
+                text=title,
+                variable=self.var_usage_genres[code],
+                style="Surface.TCheckbutton",
+                command=_mark_usage_edited,
+            ).grid(row=idx // 3, column=idx % 3, sticky="w", padx=(0, 12), pady=2)
+
+        usage_combos = ttk.Frame(usage_frame, style="Card.TFrame")
+        usage_combos.grid(row=4, column=0, sticky="ew")
+        for c in range(3):
+            usage_combos.columnconfigure(c, weight=1, uniform="ucol")
+
+        for col, (lbl_txt, var, opts) in enumerate(
+            (
+                ("Палитра", self.var_usage_mood, USAGE_MOOD_OPTIONS),
+                ("Темп съёмки", self.var_usage_pace, USAGE_PACE_OPTIONS),
+                ("Сезон", self.var_usage_season, USAGE_SEASON_OPTIONS),
+            )
+        ):
+            box = ttk.Frame(usage_combos, style="Card.TFrame")
+            box.grid(row=0, column=col, sticky="ew", padx=(0 if col == 0 else 4, 0 if col == 2 else 4))
+            box.columnconfigure(0, weight=1)
+            ttk.Label(box, text=lbl_txt, style="CardMuted.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 2))
+            cb = ttk.Combobox(
+                box,
+                textvariable=var,
+                values=[title for title, _desc in opts.values()],
+                state="readonly",
+            )
+            cb.grid(row=1, column=0, sticky="ew")
+            cb.bind("<<ComboboxSelected>>", _mark_usage_edited)
+
         # Поле заметок и рекомендаций по применению
         ttk.Label(
             self.content_frame,
             text="ИНФОРМАЦИЯ, ЗАМЕЧАНИЯ И РЕКОМЕНДАЦИИ",
             style="Eyebrow.TLabel",
-        ).grid(row=1, column=0, sticky="w", pady=(16, 6))
+        ).grid(row=3, column=0, sticky="w", pady=(16, 6))
 
         notes_box = ttk.Frame(self.content_frame, style="Card.TFrame")
-        notes_box.grid(row=2, column=0, sticky="nsew")
+        notes_box.grid(row=4, column=0, sticky="nsew")
         notes_box.columnconfigure(0, weight=1)
         notes_box.rowconfigure(0, weight=1)
 
@@ -1274,6 +1398,15 @@ class RecipeDetailPanel(ttk.Frame):
             "exposure_compensation": self.var_exp_comp.get(),
             "author": self.var_author.get(),
             "notes": notes_val,
+            "usage_lighting": ",".join(
+                code for code, bvar in self.var_usage_lighting.items() if bvar.get()
+            ),
+            "usage_genres": ",".join(
+                code for code, bvar in self.var_usage_genres.items() if bvar.get()
+            ),
+            "usage_mood": self.var_usage_mood.get(),
+            "usage_pace": self.var_usage_pace.get(),
+            "usage_season": self.var_usage_season.get(),
         }
 
     def save_current(self) -> bool:
@@ -1293,6 +1426,19 @@ class RecipeDetailPanel(ttk.Frame):
 
         film_sim = snap["film_simulation"].strip() or "Classic Chrome"
         sensor = snap["sensor"].strip() or "X-Trans IV / V"
+
+        usage_payload: dict[str, Any] = {}
+        if self._usage_edited:
+            mood_by_label = {title: code for code, (title, _desc) in USAGE_MOOD_OPTIONS.items()}
+            pace_by_label = {title: code for code, (title, _desc) in USAGE_PACE_OPTIONS.items()}
+            season_by_label = {title: code for code, (title, _desc) in USAGE_SEASON_OPTIONS.items()}
+            usage_payload = {
+                "lighting": [c for c in snap["usage_lighting"].split(",") if c],
+                "genres": [c for c in snap["usage_genres"].split(",") if c],
+                "mood": mood_by_label.get(snap["usage_mood"], "neutral"),
+                "pace": pace_by_label.get(snap["usage_pace"], "fast"),
+                "season": season_by_label.get(snap["usage_season"], ""),
+            }
 
         recipe = Recipe.from_dict(
             {
@@ -1318,6 +1464,7 @@ class RecipeDetailPanel(ttk.Frame):
                 "exposure_compensation": snap["exposure_compensation"].strip() or "0",
                 "author": snap["author"].strip(),
                 "notes": snap["notes"].rstrip(),
+                "usage": usage_payload,
             }
         )
 

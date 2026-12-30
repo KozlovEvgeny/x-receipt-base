@@ -12,6 +12,9 @@ from default_recipes import get_default_recipes
 from models import Recipe
 
 
+SCHEMA_VERSION = 2
+
+
 def default_storage_path() -> Path:
     """Возвращает путь к файлу рецептов внутри каталога проекта."""
     project_root = Path(__file__).resolve().parent
@@ -90,13 +93,20 @@ class RecipeStorage:
         with self.path.open("r", encoding="utf-8") as fh:
             raw = json.load(fh)
 
+        raw_version = raw.get("version", 1) if isinstance(raw, dict) else 1
         items = raw.get("recipes", raw) if isinstance(raw, dict) else raw
         self._recipes = {}
+        needs_migration = not isinstance(raw, dict) or raw_version < SCHEMA_VERSION
         if isinstance(items, list):
             for item in items:
                 if isinstance(item, dict):
+                    if not isinstance(item.get("usage"), dict):
+                        needs_migration = True
                     recipe = Recipe.from_dict(item)
                     self._recipes[recipe.id] = recipe
+
+        if needs_migration and self._recipes:
+            self.save()
 
     def _write_recipes_json(self, target_path: Path) -> int:
         target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +115,7 @@ class RecipeStorage:
             key=lambda r: _sort_key_name(r.name),
         )
         payload = {
-            "version": 1,
+            "version": SCHEMA_VERSION,
             "recipes": [recipe.to_dict() for recipe in sorted_recipes],
         }
         tmp_path = target_path.with_suffix(".tmp")

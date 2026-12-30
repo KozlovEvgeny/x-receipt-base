@@ -766,27 +766,70 @@ def apply_theme(root: tk.Misc, theme_name: str = "light") -> ttk.Style:
 
 
 class ToolTip:
-    """Лёгкая всплывающая подсказка при наведении на виджет."""
+    """Лёгкая всплывающая подсказка при наведении на виджет с надёжным скрытием."""
 
     _DELAY_MS = 750
+    _WATCH_MS = 120
     _active_tip: "ToolTip | None" = None
 
-    def __init__(self, widget: tk.Widget, text: str) -> None:
+    def __init__(self, widget: tk.Widget, text: str, *, delay_ms: int | None = None) -> None:
         self._widget = widget
         self._text = text
+        self._delay_ms = self._DELAY_MS if delay_ms is None else max(0, int(delay_ms))
         self._tip_win: tk.Toplevel | None = None
         self._after_id: str | None = None
+        self._watch_after_id: str | None = None
         widget.bind("<Enter>", self._schedule, add="+")
         widget.bind("<Leave>", self._hide, add="+")
         widget.bind("<ButtonPress>", self._hide, add="+")
+        widget.bind("<Unmap>", self._hide, add="+")
         widget.bind("<Destroy>", self._hide, add="+")
+        try:
+            top = widget.winfo_toplevel()
+            if not getattr(top, "_xrb_tip_focus_bound", False):
+                setattr(top, "_xrb_tip_focus_bound", True)
+                top.bind("<FocusOut>", lambda _e, t=top: ToolTip._on_toplevel_focus_out(t), add="+")
+        except tk.TclError:
+            pass
+
+    @classmethod
+    def _on_toplevel_focus_out(cls, top: tk.Misc) -> None:
+        active = cls._active_tip
+        if active is None:
+            return
+        try:
+            if not top.winfo_exists() or top.focus_displayof() is None:
+                active._hide()
+        except tk.TclError:
+            active._hide()
+
+    def _pointer_inside_owner(self) -> bool:
+        try:
+            if not self._widget.winfo_exists() or not self._widget.winfo_viewable():
+                return False
+            px, py = self._widget.winfo_pointerxy()
+            under = self._widget.winfo_containing(px, py)
+        except tk.TclError:
+            return False
+        while under is not None:
+            if under is self._tip_win or isinstance(under, tk.Toplevel):
+                return False
+            if under is self._widget:
+                return True
+            under = under.master  # type: ignore[assignment]
+        return False
 
     def _schedule(self, _event: tk.Event[tk.Misc]) -> None:
         if ToolTip._active_tip is not None and ToolTip._active_tip is not self:
             ToolTip._active_tip._hide()
         self._cancel()
         if self._text:
-            self._after_id = self._widget.after(self._DELAY_MS, self._show)
+            self._after_id = self._widget.after(self._delay_ms, self._on_delay_show)
+
+    def _on_delay_show(self) -> None:
+        self._after_id = None
+        if self._pointer_inside_owner():
+            self._show()
 
     def _cancel(self) -> None:
         if self._after_id is not None:
@@ -795,6 +838,31 @@ class ToolTip:
             except tk.TclError:
                 pass
             self._after_id = None
+
+    def _cancel_watch(self) -> None:
+        if self._watch_after_id is not None:
+            try:
+                self._widget.after_cancel(self._watch_after_id)
+            except tk.TclError:
+                pass
+            self._watch_after_id = None
+
+    def _schedule_watch(self) -> None:
+        self._cancel_watch()
+        try:
+            if self._widget.winfo_exists() and self._tip_win is not None:
+                self._watch_after_id = self._widget.after(self._WATCH_MS, self._watch_pointer)
+        except tk.TclError:
+            self._hide()
+
+    def _watch_pointer(self) -> None:
+        self._watch_after_id = None
+        if self._tip_win is None:
+            return
+        if not self._pointer_inside_owner():
+            self._hide()
+            return
+        self._schedule_watch()
 
     def _show(self) -> None:
         self._after_id = None
@@ -818,15 +886,27 @@ class ToolTip:
         )
         lbl.pack()
         win.update_idletasks()
-        x = self._widget.winfo_rootx() + 8
-        y = self._widget.winfo_rooty() + self._widget.winfo_height() + 4
+        tw = max(int(win.winfo_reqwidth()), 1)
+        th = max(int(win.winfo_reqheight()), 1)
+        scr_w = max(int(self._widget.winfo_screenwidth()), int(self._widget.winfo_vrootwidth()))
+        scr_h = max(int(self._widget.winfo_screenheight()), int(self._widget.winfo_vrootheight()))
+
+        x = self._widget.winfo_rootx() + 4
+        y = self._widget.winfo_rooty() + self._widget.winfo_height() + 5
+        if x + tw + 8 > scr_w:
+            x = max(8, scr_w - tw - 8)
+        if y + th + 8 > scr_h:
+            y = max(8, self._widget.winfo_rooty() - th - 5)
+
         win.wm_geometry(f"+{x}+{y}")
         win.deiconify()
         self._tip_win = win
         ToolTip._active_tip = self
+        self._schedule_watch()
 
     def _hide(self, _event: tk.Event[tk.Misc] | None = None) -> None:
         self._cancel()
+        self._cancel_watch()
         if ToolTip._active_tip is self:
             ToolTip._active_tip = None
         if self._tip_win is not None:
