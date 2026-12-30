@@ -180,6 +180,100 @@ class TestRecipeStorage(unittest.TestCase):
         self.assertGreater(reset_count, 2)
         self.assertEqual(storage.count(), reset_count)
 
+    def test_usage_filtering_and_grouping(self) -> None:
+        storage = RecipeStorage(path=self.db_path, seed_defaults=False)
+        r_night = Recipe(
+            name="Neon Street",
+            film_simulation="Classic Neg.",
+            clarity=0,
+            usage={
+                "lighting": ["night", "indoor"],
+                "genres": ["street", "architecture"],
+                "mood": "cool",
+                "pace": "fast",
+                "season": "",
+            },
+        )
+        r_winter = Recipe(
+            name="Alpine Snow",
+            film_simulation="Classic Chrome",
+            clarity=-2,
+            usage={
+                "lighting": ["overcast", "night"],
+                "genres": ["landscape", "portrait"],
+                "mood": "cool",
+                "pace": "deliberate",
+                "season": "winter",
+            },
+        )
+        r_summer = Recipe(
+            name="Sunny Beach",
+            film_simulation="Velvia / Vivid",
+            clarity=0,
+            usage={
+                "lighting": ["sunny"],
+                "genres": ["travel", "landscape"],
+                "mood": "warm",
+                "pace": "fast",
+                "season": "summer",
+            },
+        )
+        for rec in (r_night, r_winter, r_summer):
+            storage.add(rec)
+
+        # Фильтрация по одиночным и комбинированным признакам
+        self.assertEqual(
+            [r.name for r in storage.filter_recipes_by_usage(lighting="night")],
+            ["Alpine Snow", "Neon Street"],
+        )
+        self.assertEqual(
+            [r.name for r in storage.filter_recipes_by_usage(lighting="night", pace="fast")],
+            ["Neon Street"],
+        )
+        self.assertEqual(
+            [r.name for r in storage.filter_recipes_by_usage(season="winter")],
+            ["Alpine Snow"],
+        )
+        self.assertEqual(
+            [r.name for r in storage.filter_recipes_by_usage(season="")],
+            ["Neon Street"],
+        )
+        self.assertEqual(
+            [r.name for r in storage.filter_recipes_by_usage("beach", mood="warm", season="summer")],
+            ["Sunny Beach"],
+        )
+
+        # Группировка по множественному признаку (lighting) — рецепт попадает во все свои группы
+        by_light = storage.grouped_by_usage(group_by="lighting")
+        light_map = {code: [r.name for r in items] for code, _label, items in by_light}
+        self.assertEqual(list(light_map.keys()), ["sunny", "overcast", "night", "indoor"])
+        self.assertEqual(light_map["night"], ["Alpine Snow", "Neon Street"])
+        self.assertEqual(light_map["indoor"], ["Neon Street"])
+
+        # Группировка по жанру с активным фильтром освещения
+        by_genre_night = storage.grouped_by_usage(group_by="genres", lighting="night")
+        genre_map = {code: [r.name for r in items] for code, _label, items in by_genre_night}
+        self.assertEqual(
+            genre_map,
+            {
+                "street": ["Neon Street"],
+                "portrait": ["Alpine Snow"],
+                "landscape": ["Alpine Snow"],
+                "architecture": ["Neon Street"],
+            },
+        )
+
+        # Группировка по сезону
+        by_season = storage.grouped_by_usage(group_by="season")
+        self.assertEqual(
+            [(code, [r.name for r in items]) for code, _label, items in by_season],
+            [
+                ("", ["Neon Street"]),
+                ("summer", ["Sunny Beach"]),
+                ("winter", ["Alpine Snow"]),
+            ],
+        )
+
 
 class TestTkinterUI(unittest.TestCase):
     def setUp(self) -> None:
@@ -622,20 +716,24 @@ class TestTkinterUI(unittest.TestCase):
             img = get_usage_icon(code, master=self.app, size=24)
             self.assertEqual((img.width(), img.height()), (24, 24))
 
-        # Иконки отображаются справа от названия рецепта и имеют подсказки
+        # Иконки отображаются справа от бейджа автора в заголовке и имеют подсказки
         self.app.deiconify()
         self.app.update()
         detail = self.app.detail_panel
         self.assertIsNotNone(detail.usage_icons_frame)
         assert detail.usage_icons_frame is not None
-        self.assertIsNotNone(detail._title_label)
-        assert detail._title_label is not None
+        self.assertIsNotNone(detail._author_badge)
+        assert detail._author_badge is not None
 
         icon_widgets = detail.usage_icons_frame.winfo_children()
         self.assertGreaterEqual(len(icon_widgets), 4)
         self.assertGreaterEqual(
             detail.usage_icons_frame.winfo_rootx(),
-            detail._title_label.winfo_rootx() + detail._title_label.winfo_width(),
+            detail._author_badge.winfo_rootx() + detail._author_badge.winfo_width(),
+        )
+        self.assertLessEqual(
+            abs(detail.usage_icons_frame.winfo_rooty() - detail._author_badge.winfo_rooty()),
+            6,
         )
         self.assertEqual(len(detail._usage_tooltips), len(icon_widgets))
 
@@ -672,6 +770,102 @@ class TestTkinterUI(unittest.TestCase):
         self.assertIn("night", rec.usage["lighting"])
         self.assertIn("street", rec.usage["genres"])
         self.assertEqual(rec.usage["pace"], "fast")
+
+    def test_usage_tab_grouping_filtering_collapse_and_selection(self) -> None:
+        # Добавляем рецепты с разными признаками применения
+        r_night = self.storage.add(
+            Recipe(
+                name="Midnight Neon",
+                film_simulation="Classic Neg.",
+                author="Author C",
+                clarity=0,
+                usage={
+                    "lighting": ["night", "indoor"],
+                    "genres": ["street", "architecture"],
+                    "mood": "cool",
+                    "pace": "fast",
+                    "season": "",
+                },
+            )
+        )
+        r_winter = self.storage.add(
+            Recipe(
+                name="Winter Frost",
+                film_simulation="Classic Chrome",
+                author="Author D",
+                clarity=-2,
+                usage={
+                    "lighting": ["overcast", "night"],
+                    "genres": ["landscape"],
+                    "mood": "cool",
+                    "pace": "deliberate",
+                    "season": "winter",
+                },
+            )
+        )
+        self.app.list_panel.refresh()
+        self.app.update_idletasks()
+
+        lp = self.app.list_panel
+        self.assertEqual(lp.notebook.index("end"), 4)
+        self.assertEqual(lp.notebook.tab(3, "text"), "Признаки")
+        lp.notebook.select(3)
+        self.app.update()
+
+        # Группировка по освещению: многозначный рецепт попадает в обе группы
+        self.assertEqual(lp.usage_group_var.get(), "Освещение")
+        self.assertTrue(lp.usage_tree.exists(f"urecipe:night:{r_night.id}"))
+        self.assertTrue(lp.usage_tree.exists(f"urecipe:indoor:{r_night.id}"))
+        self.assertGreater(len(lp._usage_group_icons), 0)
+
+        # Сворачивание остальных групп правым кликом (метод collapse_other_groups)
+        group_nodes = lp.usage_tree.get_children("")
+        self.assertGreaterEqual(len(group_nodes), 2)
+        target_group = "group:night"
+        lp.collapse_other_groups(target_group, tree=lp.usage_tree)
+        for gid in group_nodes:
+            self.assertEqual(bool(lp.usage_tree.item(gid, "open")), gid == target_group)
+
+        # Переключение группировки на «Жанр» и фильтрация по освещению «Ночь / неон»
+        lp.usage_group_var.set("Жанр")
+        lp.usage_filter_vars["lighting"].set("Ночь / неон")
+        lp._on_usage_controls_changed()
+        self.app.update()
+
+        self.assertNotIn("disabled", lp.clear_usage_filters_btn.state())
+        self.assertEqual(lp.count_label.cget("text"), f"Найдено: 2 из {self.storage.count()}")
+        self.assertEqual(
+            list(lp.usage_tree.get_children("")),
+            ["group:street", "group:landscape", "group:architecture"],
+        )
+
+        # Дополнительная фильтрация по сезону «Зима»
+        lp.usage_filter_vars["season"].set("Зима")
+        lp._on_usage_controls_changed()
+        self.app.update()
+        self.assertEqual(lp.count_label.cget("text"), f"Найдено: 1 из {self.storage.count()}")
+        self.assertEqual(list(lp.usage_tree.get_children("")), ["group:landscape"])
+
+        # Выбор рецепта в usage_tree синхронизирует остальные деревья и правую панель
+        winter_iid = f"urecipe:landscape:{r_winter.id}"
+        lp.usage_tree.selection_set(winter_iid)
+        lp.usage_tree.event_generate("<<TreeviewSelect>>")
+        self.app.update()
+        self.assertEqual(self.app._selected_id, r_winter.id)
+        self.assertEqual(lp.flat_tree.selection(), (r_winter.id,))
+        self.assertEqual(lp.grouped_tree.selection(), (f"recipe:{r_winter.id}",))
+        self.assertEqual(lp.author_tree.selection(), (f"recipe:{r_winter.id}",))
+
+        # Сброс фильтров по признакам
+        lp.clear_usage_filters()
+        self.app.update()
+        self.assertIn("disabled", lp.clear_usage_filters_btn.state())
+        self.assertEqual(lp.count_label.cget("text"), f"Всего рецептов: {self.storage.count()}")
+
+        # Переключение темы обновляет иконки групп без ошибок
+        self.app.set_theme("dark")
+        self.app.update()
+        self.assertGreater(len(lp._usage_group_icons), 0)
 
 
 class TestWebRecipeParser(unittest.TestCase):

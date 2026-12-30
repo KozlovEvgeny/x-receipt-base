@@ -9,7 +9,14 @@ from typing import Any, Callable, Iterable
 import uuid
 
 from default_recipes import get_default_recipes
-from models import Recipe
+from models import (
+    USAGE_GENRE_OPTIONS,
+    USAGE_LIGHTING_OPTIONS,
+    USAGE_MOOD_OPTIONS,
+    USAGE_PACE_OPTIONS,
+    USAGE_SEASON_OPTIONS,
+    Recipe,
+)
 
 
 SCHEMA_VERSION = 2
@@ -246,3 +253,80 @@ class RecipeStorage:
         """Возвращает отсортированный список уникальных авторов из базы."""
         authors = {r.author.strip() for r in self._recipes.values() if r.author.strip()}
         return sorted(authors, key=_sort_key_name)
+
+    def filter_recipes_by_usage(
+        self,
+        query: str = "",
+        *,
+        lighting: str = "",
+        genre: str = "",
+        mood: str = "",
+        pace: str = "",
+        season: str | None = None,
+    ) -> list[Recipe]:
+        """Возвращает рецепты, отфильтрованные по имени и признакам применения."""
+        recipes = self.filter_recipes(query)
+        result: list[Recipe] = []
+        for recipe in recipes:
+            usage = recipe.usage
+            if lighting and lighting not in usage.get("lighting", []):
+                continue
+            if genre and genre not in usage.get("genres", []):
+                continue
+            if mood and usage.get("mood") != mood:
+                continue
+            if pace and usage.get("pace") != pace:
+                continue
+            if season is not None and usage.get("season", "") != season:
+                continue
+            result.append(recipe)
+        return result
+
+    def grouped_by_usage(
+        self,
+        group_by: str = "lighting",
+        query: str = "",
+        *,
+        lighting: str = "",
+        genre: str = "",
+        mood: str = "",
+        pace: str = "",
+        season: str | None = None,
+    ) -> list[tuple[str, str, list[Recipe]]]:
+        """Возвращает группы (код_признака, название, [рецепты...]) по выбранному признаку."""
+        filtered = self.filter_recipes_by_usage(
+            query,
+            lighting=lighting,
+            genre=genre,
+            mood=mood,
+            pace=pace,
+            season=season,
+        )
+        option_maps = {
+            "lighting": USAGE_LIGHTING_OPTIONS,
+            "genres": USAGE_GENRE_OPTIONS,
+            "mood": USAGE_MOOD_OPTIONS,
+            "pace": USAGE_PACE_OPTIONS,
+            "season": USAGE_SEASON_OPTIONS,
+        }
+        options = option_maps.get(group_by, USAGE_LIGHTING_OPTIONS)
+        buckets: dict[str, list[Recipe]] = defaultdict(list)
+
+        for recipe in filtered:
+            usage = recipe.usage
+            if group_by in ("lighting", "genres"):
+                values = usage.get(group_by, [])
+                for code in values:
+                    if code in options:
+                        buckets[code].append(recipe)
+            else:
+                code = str(usage.get(group_by, ""))
+                if code in options:
+                    buckets[code].append(recipe)
+
+        groups: list[tuple[str, str, list[Recipe]]] = []
+        for code, (label, _desc) in options.items():
+            items = buckets.get(code)
+            if items:
+                groups.append((code, label, sorted(items, key=lambda r: _sort_key_name(r.name))))
+        return groups

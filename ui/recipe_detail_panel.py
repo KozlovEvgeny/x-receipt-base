@@ -61,6 +61,7 @@ class RecipeDetailPanel(ttk.Frame):
         self._current_recipe: Recipe | None = None
         self._initial_snapshot: dict[str, str] = {}
         self._title_label: ttk.Label | None = None
+        self._author_badge: ttk.Label | None = None
         self.usage_icons_frame: ttk.Frame | None = None
         self._usage_tooltips: list[ToolTip] = []
         self._usage_edited = False
@@ -188,9 +189,7 @@ class RecipeDetailPanel(ttk.Frame):
     def _on_canvas_configure(self, event: tk.Event[tk.Canvas]) -> None:
         self.canvas.itemconfigure(self._canvas_window, width=event.width)
         if self._title_label is not None and self._title_label.winfo_exists():
-            icon_count = len(self.usage_icons_frame.winfo_children()) if self.usage_icons_frame is not None else 0
-            icons_w = icon_count * 27 + 16
-            self._title_label.configure(wraplength=max(140, event.width - 320 - icons_w))
+            self._title_label.configure(wraplength=max(200, event.width - 310))
 
     def _bind_mousewheel(self, widget: tk.Misc) -> None:
         widget.bind_all("<Button-4>", self._on_mousewheel_linux, add="+")
@@ -274,6 +273,7 @@ class RecipeDetailPanel(ttk.Frame):
             child.destroy()
         self.notes_text_widget = None
         self._title_label = None
+        self._author_badge: ttk.Label | None = None
         self.usage_icons_frame = None
         self.canvas.yview_moveto(0.0)
 
@@ -884,48 +884,25 @@ class RecipeDetailPanel(ttk.Frame):
             command=self.on_delete,
         ).pack(side="left")
 
-        # Шапка с названием, бейджами и мини-графиком тоновой кривой
+        # Шапка с названием, бейджами, значками признаков и мини-графиками
         self.header_frame.columnconfigure(0, weight=1)
         header_left = ttk.Frame(self.header_frame, style="Header.TFrame")
         header_left.grid(row=0, column=0, sticky="nsew", padx=(0, 14))
         header_left.columnconfigure(0, weight=1)
-        header_left.rowconfigure(2, weight=1)
+        header_left.rowconfigure(3, weight=1)
 
-        title_row = ttk.Frame(header_left, style="Header.TFrame")
-        title_row.grid(row=0, column=0, sticky="ew")
-        title_row.columnconfigure(1, weight=1)
-
-        icon_specs = recipe.usage_icon_specs()
-        icons_w = len(icon_specs) * 27 + 16
         canvas_w = self.canvas.winfo_width()
-        wrap_w = max(140, canvas_w - 320 - icons_w) if canvas_w > 260 else max(150, 410 - icons_w)
+        wrap_w = max(200, canvas_w - 310) if canvas_w > 260 else 440
         self._title_label = ttk.Label(
-            title_row,
+            header_left,
             text=recipe.name,
             style="Title.TLabel",
             wraplength=wrap_w,
         )
         self._title_label.grid(row=0, column=0, sticky="w")
 
-        self.usage_icons_frame = ttk.Frame(title_row, style="Header.TFrame")
-        self.usage_icons_frame.grid(row=0, column=1, sticky="w", padx=(10, 0))
-        for _category, code, tip_text in icon_specs:
-            icon_img = get_usage_icon(code, master=self, size=23)
-            icon_lbl = tk.Label(
-                self.usage_icons_frame,
-                image=icon_img,
-                bg=PALETTE["surface"],
-                bd=0,
-                highlightthickness=0,
-                cursor="hand2",
-            )
-            icon_lbl._icon_ref = icon_img  # type: ignore[attr-defined]
-            icon_lbl._usage_code = code  # type: ignore[attr-defined]
-            icon_lbl.pack(side="left", padx=(0, 3))
-            self._usage_tooltips.append(ToolTip(icon_lbl, tip_text, delay_ms=160))
-
         badges_row = ttk.Frame(header_left, style="Header.TFrame")
-        badges_row.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        badges_row.grid(row=1, column=0, sticky="w", pady=(6, 0))
 
         ttk.Label(
             badges_row,
@@ -939,19 +916,41 @@ class RecipeDetailPanel(ttk.Frame):
             style="BadgeSensor.TLabel",
         ).pack(side="left")
 
+        author_usage_row = ttk.Frame(header_left, style="Header.TFrame")
+        author_usage_row.grid(row=2, column=0, sticky="w", pady=(5, 0))
+
         if recipe.author:
-            ttk.Label(
-                badges_row,
+            self._author_badge = ttk.Label(
+                author_usage_row,
                 text=f"Автор: {recipe.author}",
                 style="BadgeAuthor.TLabel",
-            ).pack(side="left", padx=(6, 0))
+            )
+            self._author_badge.pack(side="left", padx=(0, 8))
+
+        icon_specs = recipe.usage_icon_specs()
+        self.usage_icons_frame = ttk.Frame(author_usage_row, style="Header.TFrame")
+        self.usage_icons_frame.pack(side="left")
+        for _category, code, tip_text in icon_specs:
+            icon_img = get_usage_icon(code, master=self, size=22)
+            icon_lbl = tk.Label(
+                self.usage_icons_frame,
+                image=icon_img,
+                bg=PALETTE["surface"],
+                bd=0,
+                highlightthickness=0,
+                cursor="hand2",
+            )
+            icon_lbl._icon_ref = icon_img  # type: ignore[attr-defined]
+            icon_lbl._usage_code = code  # type: ignore[attr-defined]
+            icon_lbl.pack(side="left", padx=(0, 3))
+            self._usage_tooltips.append(ToolTip(icon_lbl, tip_text, delay_ms=160))
 
         temp_scale = self._draw_wb_temp_scale(
             header_left,
             white_balance=recipe.white_balance,
             wb_kelvin=recipe.wb_kelvin,
         )
-        temp_scale.grid(row=2, column=0, sticky="sew", pady=(8, 0))
+        temp_scale.grid(row=3, column=0, sticky="sew", pady=(7, 0))
 
         indicators_row = ttk.Frame(self.header_frame, style="Header.TFrame")
         indicators_row.grid(row=0, column=1, sticky="se")

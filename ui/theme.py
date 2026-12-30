@@ -604,12 +604,12 @@ def apply_theme(root: tk.Misc, theme_name: str = "light") -> ttk.Style:
         lightcolor=PALETTE["sidebar"],
         darkcolor=PALETTE["sidebar"],
         borderwidth=0,
-        padding=(12, 7),
+        padding=(8, 7),
         font=ui_font(9),
     )
     style.map(
         "TNotebook.Tab",
-        padding=[("selected", (12, 7))],
+        padding=[("selected", (8, 7))],
         expand=[("selected", (0, 0, 0, 0))],
         background=[("selected", PALETTE["surface"]), ("active", PALETTE["control_bg"])],
         foreground=[("selected", PALETTE["text"]), ("active", PALETTE["text"])],
